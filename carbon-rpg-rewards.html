@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARBON RPG — The Ephemeral Ecosystem</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+  :root{--bg-deep:#0a0f0d;--bg-mid:#111a14;--bg-card:#162018;--bg-card2:#1a2a1e;--border:#2a3d2e;--border-glow:#3d6645;--text-primary:#d4e8d0;--text-secondary:#7a9e80;--text-muted:#4a6650;--accent-green:#4eca6e;--accent-gold:#d4a843;--accent-blue:#4ab8ca;--accent-red:#ca5a4e;--accent-purple:#9b72ca;--glow-green:rgba(78,202,110,0.15);--glow-gold:rgba(212,168,67,0.15);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;background:#0a0f0d;overflow:hidden;}
+  #root{width:100%;height:100%;}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes spin-turbine{from{transform-origin:center;transform:rotate(0deg)}to{transform-origin:center;transform:rotate(360deg)}}
+  @keyframes bloom{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+  @keyframes stream-flow{0%{stroke-dashoffset:200}100%{stroke-dashoffset:0}}
+  @keyframes mote-rise{0%{transform:translateY(0) scale(1);opacity:0.9}100%{transform:translateY(-40px) scale(0);opacity:0}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+  @keyframes debt-pulse{0%,100%{opacity:0.18}50%{opacity:0.32}}
+  @keyframes toast-in{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+  @keyframes ripple{0%{transform:scale(0);opacity:0.6}100%{transform:scale(3);opacity:0}}
+  @keyframes blink-star{0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}
+  @keyframes scan-line{0%{top:0%}100%{top:100%}}
+  @keyframes analyzing-move{0%{width:5%}70%{width:85%}100%{width:100%}}
+  @keyframes qr-pulse{0%,100%{box-shadow:0 0 0 0 rgba(78,202,110,0.35)}50%{box-shadow:0 0 0 10px rgba(78,202,110,0)}}
+  .app-shell{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;background:var(--bg-deep);position:relative;overflow:hidden;font-family:'Lato',sans-serif;}
+  .header{padding:12px 16px 8px;background:linear-gradient(180deg,rgba(10,15,13,0.98) 0%,rgba(10,15,13,0.9) 100%);border-bottom:1px solid var(--border);backdrop-filter:blur(10px);flex-shrink:0;z-index:10;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .header-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;}
+  .header-meta{display:flex;align-items:center;gap:10px;}
+  .streak-badge{font-size:12px;font-weight:700;color:var(--accent-gold);display:flex;align-items:center;gap:3px;background:rgba(212,168,67,0.12);padding:3px 8px;border-radius:20px;border:1px solid rgba(212,168,67,0.25);}
+  .karma-badge{font-size:12px;font-weight:700;color:var(--accent-purple);display:flex;align-items:center;gap:3px;background:rgba(155,114,202,0.12);padding:3px 8px;border-radius:20px;border:1px solid rgba(155,114,202,0.25);}
+  .scan-btn{background:rgba(78,202,110,0.12);border:1px solid rgba(78,202,110,0.3);color:var(--accent-green);padding:4px 10px;border-radius:20px;font-size:11px;cursor:pointer;font-family:'Lato',sans-serif;transition:all 0.2s;}
+  .scan-btn:hover{background:rgba(78,202,110,0.22);}
+  .xp-bar-wrap{display:flex;align-items:center;gap:8px;}
+  .level-badge{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--accent-green);white-space:nowrap;background:var(--glow-green);padding:2px 8px;border-radius:4px;border:1px solid rgba(78,202,110,0.3);}
+  .xp-bar-bg{flex:1;height:6px;background:#1a2a1e;border-radius:3px;overflow:hidden;}
+  .xp-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#2a8c4e,#4eca6e,#8aeea8);background-size:200% 100%;animation:shimmer 2s linear infinite;transition:width 0.8s cubic-bezier(.34,1.56,.64,1);}
+  .xp-label{font-size:10px;color:var(--text-muted);white-space:nowrap;}
+  .tab-content{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:70px;}
+  .tab-content::-webkit-scrollbar{width:3px;}
+  .tab-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(10,15,13,0.97);border-top:1px solid var(--border);display:flex;backdrop-filter:blur(20px);z-index:20;}
+  .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 14px;cursor:pointer;border:none;background:none;color:var(--text-muted);font-family:'Lato',sans-serif;transition:all 0.25s;position:relative;}
+  .nav-btn.active{color:var(--accent-green);}
+  .nav-btn.active::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:40px;height:2px;background:var(--accent-green);border-radius:2px 2px 0 0;box-shadow:0 0 8px var(--accent-green);}
+  .nav-btn span:first-child{font-size:20px;margin-bottom:2px;}
+  .nav-btn span:last-child{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;}
+  .ecosystem-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;}
+  .eco-svg{width:100%;height:100%;}
+  .eco-score-overlay{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(10,15,13,0.8);border:1px solid var(--border-glow);border-radius:20px;padding:4px 16px;font-family:'Cinzel',serif;font-size:11px;color:var(--accent-green);letter-spacing:2px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;}
+  .eco-state-name{color:var(--text-muted);font-size:9px;letter-spacing:3px;}
+  .home-section{padding:16px;}
+  .section-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;transition:all 0.3s;}
+  .stat-card:hover{border-color:var(--border-glow);}
+  .stat-header{display:flex;align-items:center;justify-content:space-between;}
+  .stat-name{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;}
+  .stat-icon{font-size:16px;}
+  .stat-value{font-family:'Cinzel',serif;font-size:22px;font-weight:700;}
+  .stat-bar-bg{height:4px;background:#1a2a1e;border-radius:2px;overflow:hidden;}
+  .stat-bar-fill{height:100%;border-radius:2px;transition:width 0.8s cubic-bezier(.34,1.56,.64,1);}
+  .class-badge{background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+  .class-icon{font-size:32px;animation:float 4s ease-in-out infinite;}
+  .class-info{flex:1;}
+  .class-label{font-size:10px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;}
+  .class-name{font-family:'Cinzel',serif;font-size:18px;color:var(--text-primary);margin-top:2px;}
+  .class-sub{font-size:11px;color:var(--text-secondary);margin-top:3px;}
+  .tale-btn{width:100%;background:linear-gradient(135deg,rgba(26,42,30,0.8),rgba(22,32,24,0.8));border:1px solid var(--border-glow);border-radius:12px;padding:14px;color:var(--text-secondary);font-family:'Lato',sans-serif;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.3s;letter-spacing:0.5px;}
+  .tale-btn:hover{color:var(--accent-gold);border-color:rgba(212,168,67,0.4);background:rgba(212,168,67,0.06);}
+  .log-cards{padding:16px;display:flex;flex-direction:column;gap:12px;}
+  .log-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:18px;overflow:hidden;transition:all 0.3s;}
+  .log-card:hover{border-color:var(--border-glow);}
+  .log-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .log-stat-info{display:flex;align-items:center;gap:10px;}
+  .log-stat-icon{font-size:24px;}
+  .log-stat-name{font-family:'Cinzel',serif;font-size:14px;color:var(--text-primary);}
+  .log-stat-val{font-size:11px;color:var(--text-muted);margin-top:2px;}
+  .log-stat-current{font-family:'Cinzel',serif;font-size:20px;font-weight:600;}
+  .log-primary-btn{width:100%;padding:12px;border-radius:10px;border:none;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:all 0.25s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .log-secondary-btn{width:100%;margin-top:8px;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(202,90,78,0.2);color:rgba(202,90,78,0.7);font-family:'Lato',sans-serif;font-size:11px;cursor:pointer;transition:all 0.25s;letter-spacing:0.5px;}
+  .log-secondary-btn:hover{border-color:rgba(202,90,78,0.5);color:var(--accent-red);}
+  .leaderboard-wrap{padding:16px;}
+  .lb-filter{display:flex;gap:8px;margin-bottom:16px;}
+  .lb-filter-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);font-family:'Lato',sans-serif;font-size:11px;cursor:pointer;transition:all 0.2s;}
+  .lb-filter-btn.active{border-color:var(--accent-green);color:var(--accent-green);background:var(--glow-green);}
+  .lb-entry{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;animation:fadeInUp 0.4s ease both;}
+  .lb-entry.is-user{border-color:var(--border-glow);background:var(--bg-card2);}
+  .lb-rank{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--text-muted);width:28px;}
+  .lb-rank.gold{color:var(--accent-gold);}
+  .lb-rank.silver{color:#c0c0c0;}
+  .lb-rank.bronze{color:#cd7f32;}
+  .lb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--bg-mid);border:1px solid var(--border);}
+  .lb-info{flex:1;}
+  .lb-name{font-size:13px;color:var(--text-primary);font-weight:700;}
+  .lb-class{font-size:10px;color:var(--text-muted);letter-spacing:1px;}
+  .lb-score{font-family:'Cinzel',serif;font-size:16px;color:var(--accent-green);}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);animation:fadeInUp 0.2s ease;}
+  .modal-box{background:var(--bg-mid);border:1px solid var(--border-glow);border-radius:20px;padding:24px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto;position:relative;box-shadow:0 0 60px rgba(78,202,110,0.1);animation:fadeInUp 0.3s cubic-bezier(.34,1.56,.64,1);}
+  .modal-title{font-family:'Cinzel',serif;font-size:18px;color:var(--text-primary);margin-bottom:6px;}
+  .modal-sub{font-size:12px;color:var(--text-muted);margin-bottom:20px;letter-spacing:0.5px;line-height:1.6;}
+  .modal-close{position:absolute;top:16px;right:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:16px;}
+  .modal-close:hover{color:var(--text-primary);}
+  .toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:var(--bg-card2);border:1px solid var(--border-glow);border-radius:12px;padding:10px 18px;font-size:13px;color:var(--text-primary);z-index:200;white-space:nowrap;box-shadow:0 4px 24px rgba(0,0,0,0.4);animation:toast-in 0.3s ease;display:flex;align-items:center;gap:8px;}
+  .analyzing-bar{width:100%;height:3px;background:var(--bg-card);border-radius:2px;overflow:hidden;margin-top:12px;}
+  .analyzing-fill{height:100%;background:linear-gradient(90deg,var(--accent-blue),var(--accent-green));border-radius:2px;animation:analyzing-move 2.2s ease-in-out forwards;}
+  .tale-bg{background:linear-gradient(135deg,#0d1f12,#102018,#0d1a15);border:1px solid var(--border-glow);border-radius:16px;padding:20px;margin-top:12px;position:relative;overflow:hidden;}
+  .tale-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(78,202,110,0.06) 0%,transparent 60%);}
+  .tale-text{font-family:'Lato',sans-serif;font-size:14px;color:var(--text-secondary);line-height:1.8;position:relative;font-style:italic;}
+  .tale-highlight{color:var(--accent-green);font-style:normal;font-weight:700;}
+  .debt-shadow{animation:debt-pulse 3s ease-in-out infinite;}
+  .witness-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;margin-top:12px;}
+  .witness-btn{width:100%;padding:11px;border-radius:10px;background:linear-gradient(135deg,#1a3d28,#2a5a3e);border:1px solid rgba(78,202,110,0.3);color:var(--accent-green);font-family:'Lato',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .witness-btn:hover{background:linear-gradient(135deg,#1f4a30,#326b4a);}
+  .witness-btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .secondary-btn{width:100%;padding:9px;border-radius:8px;border:1px dashed var(--border-glow);background:transparent;color:var(--text-muted);font-family:'Lato',sans-serif;font-size:11px;cursor:pointer;margin-top:8px;transition:all 0.2s;}
+  .secondary-btn:hover{color:var(--text-secondary);border-color:var(--text-muted);}
+  .file-upload-area{border:1.5px dashed var(--border-glow);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;margin-top:10px;background:rgba(78,202,110,0.03);}
+  .file-upload-area:hover{background:rgba(78,202,110,0.06);}
+  .file-upload-area input{display:none;}
+  .star{position:absolute;border-radius:50%;background:white;animation:blink-star 3s ease-in-out infinite;}
+  /* QR */
+  .qr-wrap{background:var(--bg-card2);border:2px solid var(--border-glow);border-radius:16px;padding:16px;display:flex;justify-content:center;align-items:center;margin:14px 0;animation:qr-pulse 2s ease-in-out infinite;}
+  .qr-wrap canvas,.qr-wrap img{border-radius:6px;display:block;}
+  .qr-viewfinder{position:relative;width:100%;aspect-ratio:1;max-width:220px;margin:0 auto 14px;border-radius:12px;overflow:hidden;background:#000;border:2px solid var(--border-glow);}
+  .qr-viewfinder video{width:100%;height:100%;object-fit:cover;}
+  .qr-viewfinder canvas.scan-canvas{display:none;}
+  .scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent-green),transparent);animation:scan-line 1.8s linear infinite;z-index:2;}
+  .corner{position:absolute;width:22px;height:22px;border-color:var(--accent-green);border-style:solid;z-index:3;}
+  .corner.tl{top:8px;left:8px;border-width:3px 0 0 3px;border-radius:4px 0 0 0;}
+  .corner.tr{top:8px;right:8px;border-width:3px 3px 0 0;border-radius:0 4px 0 0;}
+  .corner.bl{bottom:8px;left:8px;border-width:0 0 3px 3px;border-radius:0 0 0 4px;}
+  .corner.br{bottom:8px;right:8px;border-width:0 3px 3px 0;border-radius:0 0 4px 0;}
+  .code-pill{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;text-align:center;font-family:monospace;font-size:10px;color:var(--text-secondary);letter-spacing:1.5px;margin-bottom:10px;}
+  .reward-table{background:rgba(78,202,110,0.05);border:1px solid var(--border-glow);border-radius:12px;padding:14px;margin:10px 0;}
+  .reward-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px;}
+  .reward-row+.reward-row{border-top:1px solid var(--border);}
+  .reward-label{color:var(--text-secondary);}
+  .reward-val{font-weight:700;color:var(--accent-gold);}
+  .reward-total-val{font-weight:700;color:var(--accent-green);font-size:14px;}
+  .success-ring{width:64px;height:64px;border-radius:50%;background:rgba(78,202,110,0.12);border:2px solid var(--accent-green);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 10px;animation:bloom 0.5s ease;}
+  .error-banner{font-size:11px;color:var(--accent-red);background:rgba(202,90,78,0.08);border:1px solid rgba(202,90,78,0.2);border-radius:8px;padding:8px 12px;margin:6px 0;text-align:center;}
+
+  /* ── REWARDS ── */
+  @keyframes trophy-glow{0%,100%{filter:drop-shadow(0 0 6px rgba(212,168,67,0.4))}50%{filter:drop-shadow(0 0 18px rgba(212,168,67,0.8))}}
+  @keyframes badge-pop{0%{transform:scale(0) rotate(-15deg);opacity:0}70%{transform:scale(1.15) rotate(3deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+  @keyframes crown-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+  @keyframes unlock-shine{0%{background-position:200% center}100%{background-position:-200% center}}
+  @keyframes milestone-fill{from{width:0%}to{width:var(--target-w)}}
+  .rewards-wrap{padding:16px;display:flex;flex-direction:column;gap:14px;}
+  .podium-wrap{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:12px 0 4px;margin-bottom:4px;}
+  .podium-col{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .podium-avatar{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid;font-size:22px;position:relative;}
+  .podium-crown{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:18px;animation:crown-float 3s ease-in-out infinite;}
+  .podium-name{font-size:10px;font-weight:700;letter-spacing:0.5px;text-align:center;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .podium-score{font-family:'Cinzel',serif;font-size:13px;font-weight:700;}
+  .podium-block{border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;color:rgba(255,255,255,0.5);font-size:14px;}
+  .tier-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all 0.3s;}
+  .tier-card:hover{border-color:var(--border-glow);}
+  .tier-card-header{padding:14px 16px 10px;display:flex;align-items:center;gap:12px;}
+  .tier-icon{font-size:28px;}
+  .tier-info{flex:1;}
+  .tier-name{font-family:'Cinzel',serif;font-size:14px;color:var(--text-primary);}
+  .tier-range{font-size:10px;color:var(--text-muted);letter-spacing:1.5px;margin-top:2px;}
+  .tier-badge{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;border:1px solid;}
+  .tier-body{padding:0 16px 16px;}
+  .tier-reward-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);}
+  .tier-reward-icon{font-size:18px;width:28px;text-align:center;}
+  .tier-reward-label{flex:1;font-size:12px;color:var(--text-secondary);line-height:1.4;}
+  .tier-reward-value{font-size:12px;font-weight:700;color:var(--accent-gold);}
+  .locked-overlay{display:flex;align-items:center;gap:6px;padding:10px 0;font-size:11px;color:var(--text-muted);font-style:italic;}
+  .my-progress-card{background:linear-gradient(135deg,#0f2018,#162a1e);border:1px solid var(--border-glow);border-radius:16px;padding:18px;position:relative;overflow:hidden;}
+  .my-progress-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(212,168,67,0.06) 0%,transparent 60%);pointer-events:none;}
+  .my-rank-big{font-family:'Cinzel',serif;font-size:42px;font-weight:700;color:var(--accent-green);line-height:1;}
+  .my-rank-label{font-size:10px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+  .progress-to-next{margin-top:14px;}
+  .progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:6px;}
+  .progress-bar-bg{height:8px;background:#1a2a1e;border-radius:4px;overflow:hidden;}
+  .progress-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#d4a843,#f0c870,#d4a843);background-size:200% 100%;animation:unlock-shine 2.5s linear infinite;transition:width 1s cubic-bezier(.34,1.56,.64,1);}
+  .milestone-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--border);}
+  .milestone-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .milestone-text{flex:1;font-size:11px;color:var(--text-secondary);}
+  .milestone-status{font-size:16px;}
+  .badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .badge-cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;transition:all 0.25s;cursor:default;}
+  .badge-cell.earned{border-color:var(--border-glow);background:var(--bg-card2);animation:badge-pop 0.5s ease both;}
+  .badge-cell.locked{opacity:0.4;filter:grayscale(0.8);}
+  .badge-emoji{font-size:24px;}
+  .badge-name{font-size:8px;color:var(--text-muted);letter-spacing:1px;text-align:center;line-height:1.3;}
+  .season-banner{background:linear-gradient(135deg,#1a1a2e,#162032,#0f2018);border:1px solid rgba(155,114,202,0.3);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px;}
+  .season-icon{font-size:36px;animation:trophy-glow 3s ease-in-out infinite;}
+  .season-title{font-family:'Cinzel',serif;font-size:14px;color:var(--accent-purple);}
+  .season-sub{font-size:11px;color:var(--text-muted);margin-top:3px;line-height:1.5;}
+  .season-countdown{font-family:'Cinzel',serif;font-size:20px;color:var(--text-primary);margin-top:6px;}
+
+  /* ── CODEX ── */
+  @keyframes ink-appear{0%{opacity:0;transform:scaleX(0);transform-origin:left}100%{opacity:1;transform:scaleX(1)}}
+  @keyframes page-turn{0%{transform:rotateY(-8deg);opacity:0}100%{transform:rotateY(0);opacity:1}}
+  @keyframes float-spore{0%{transform:translateY(0) rotate(0deg);opacity:0.7}100%{transform:translateY(-60px) rotate(180deg);opacity:0}}
+  .codex-wrap{padding:16px;display:flex;flex-direction:column;gap:14px;}
+  .codex-entry{background:linear-gradient(135deg,#0f1e12,#141f16);border:1px solid var(--border);border-radius:16px;overflow:hidden;animation:page-turn 0.45s ease both;cursor:pointer;transition:border-color 0.3s;}
+  .codex-entry:hover{border-color:var(--border-glow);}
+  .codex-entry-header{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;}
+  .codex-entry-art{width:100%;height:88px;position:relative;overflow:hidden;}
+  .codex-entry-body{padding:12px 16px 16px;}
+  .codex-title{font-family:'Cinzel',serif;font-size:14px;color:var(--text-primary);}
+  .codex-date{font-size:10px;color:var(--text-muted);letter-spacing:1.5px;}
+  .codex-text{font-size:12px;color:var(--text-secondary);line-height:1.8;font-style:italic;}
+  .codex-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .codex-tag{font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid;letter-spacing:1px;font-weight:700;}
+  .codex-empty{text-align:center;padding:48px 16px;color:var(--text-muted);}
+  .codex-stats-bar{display:flex;gap:8px;margin-bottom:16px;}
+  .codex-stat-pill{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;text-align:center;}
+  .codex-stat-pill-val{font-family:'Cinzel',serif;font-size:15px;font-weight:700;}
+  .codex-stat-pill-lbl{font-size:9px;color:var(--text-muted);letter-spacing:1.5px;margin-top:2px;}
+  .spore{position:absolute;border-radius:50%;pointer-events:none;animation:float-spore linear infinite;}
+
+  /* ── ALCHEMY ── */
+  @keyframes bubble-rise{0%{transform:translateY(0) scale(1);opacity:0.8}100%{transform:translateY(-80px) scale(0.3);opacity:0}}
+  @keyframes cauldron-glow{0%,100%{filter:drop-shadow(0 0 8px rgba(78,202,110,0.3))}50%{filter:drop-shadow(0 0 22px rgba(78,202,110,0.7))}}
+  @keyframes liquid-sway{0%,100%{d:path("M30 60 Q60 50 90 60 Q120 70 150 60 L150 100 L30 100Z")}50%{d:path("M30 60 Q60 70 90 60 Q120 50 150 60 L150 100 L30 100Z")}}
+  @keyframes potion-shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  @keyframes brew-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  .alchemy-wrap{padding:16px;}
+  .cauldron-stage{display:flex;flex-direction:column;align-items:center;margin-bottom:20px;position:relative;}
+  .cauldron-svg{width:200px;height:160px;animation:cauldron-glow 3s ease-in-out infinite;}
+  .brew-bubble{position:absolute;border-radius:50%;pointer-events:none;}
+  .ingredient-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .ingredient-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden;user-select:none;}
+  .ingredient-card.selected{border-color:var(--accent-green);background:rgba(78,202,110,0.08);}
+  .ingredient-card:active{transform:scale(0.96);}
+  .ingredient-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,rgba(255,255,255,0.03));pointer-events:none;}
+  .ingredient-name{font-size:12px;color:var(--text-primary);font-weight:700;margin-top:4px;}
+  .ingredient-cost{font-size:10px;color:var(--text-muted);margin-top:3px;}
+  .potion-slot{background:var(--bg-card2);border:1.5px dashed var(--border-glow);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;}
+  .potion-result{background:linear-gradient(135deg,#0f2218,#1a2e1e);border:1px solid var(--accent-green);border-radius:14px;padding:16px;margin-bottom:14px;animation:brew-pulse 2s ease-in-out infinite;}
+  .potion-name{font-family:'Cinzel',serif;font-size:16px;color:var(--accent-green);margin-bottom:4px;}
+  .potion-effect{font-size:12px;color:var(--text-secondary);line-height:1.6;}
+  .brew-btn{width:100%;padding:13px;border-radius:10px;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:all 0.25s;border:none;}
+  .active-potions{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  .active-potion-pill{display:flex;align-items:center;gap:10px;background:var(--bg-card);border:1px solid var(--border-glow);border-radius:10px;padding:10px 13px;}
+  .potion-timer-bar{height:3px;background:#1a2a1e;border-radius:2px;overflow:hidden;margin-top:4px;flex:1;}
+  .potion-timer-fill{height:100%;background:linear-gradient(90deg,var(--accent-green),var(--accent-blue));border-radius:2px;transition:width 1s linear;}
+
+  /* ── CELESTIAL MAP ── */
+  @keyframes star-twinkle{0%,100%{opacity:0.4;r:2}50%{opacity:1;r:3.5}}
+  @keyframes constellation-trace{0%{stroke-dashoffset:300}100%{stroke-dashoffset:0}}
+  @keyframes nebula-drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(4px,-6px) scale(1.04)}100%{transform:translate(0,0) scale(1)}}
+  @keyframes shooting-star{0%{transform:translate(-20px,-20px);opacity:1}100%{transform:translate(80px,80px);opacity:0}}
+  .celestial-wrap{padding:16px;}
+  .sky-canvas{width:100%;border-radius:16px;overflow:hidden;background:#020810;border:1px solid #1a2a3e;margin-bottom:16px;position:relative;}
+  .sky-svg{width:100%;display:block;}
+  .constellation-name{font-family:'Cinzel',serif;font-size:18px;color:var(--text-primary);text-align:center;margin-bottom:4px;}
+  .constellation-lore{font-size:12px;color:var(--text-muted);text-align:center;line-height:1.7;margin-bottom:16px;font-style:italic;}
+  .celestial-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .celestial-stat-card{background:linear-gradient(135deg,#080e1a,#0a1220);border:1px solid #1a2a3e;border-radius:12px;padding:12px;text-align:center;}
+  .celestial-stat-val{font-family:'Cinzel',serif;font-size:20px;font-weight:700;}
+  .celestial-stat-lbl{font-size:10px;color:#3a5a7a;letter-spacing:2px;margin-top:4px;}
+  .celestial-milestones{display:flex;flex-direction:column;gap:8px;}
+  .milestone-row{display:flex;align-items:center;gap:12px;padding:10px 13px;background:linear-gradient(135deg,#080e1a,#0a1220);border:1px solid #1a2a3e;border-radius:10px;}
+  .milestone-icon{font-size:18px;width:28px;text-align:center;}
+  .milestone-info{flex:1;}
+  .milestone-title{font-size:12px;color:#9ab8d8;font-weight:700;}
+  .milestone-desc{font-size:10px;color:#3a5a7a;margin-top:2px;}
+  .milestone-status{font-size:11px;font-weight:700;}
+  .nebula{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;animation:nebula-drift ease-in-out infinite;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── CONSTANTS ─────────────────────────────────────────────────────────────
+const STAT_CONFIGS = {
+  agility:  { label:'Agility',  icon:'🏃', color:'#4eca6e', description:'Movement & Transport',   primary:'🚶 Log Walk / Cycle',            secondary:'...or took a car / flight?',          requiresImage:false },
+  vitality: { label:'Vitality', icon:'🌿', color:'#82ca6e', description:'Food & Nourishment',      primary:'🥗 Log Plant-Based Meal',         secondary:'...or ate meat / processed food?',    requiresImage:true  },
+  purity:   { label:'Purity',   icon:'💧', color:'#4ab8ca', description:'Waste & Energy',          primary:'♻️ Log Recycle / Green Energy',   secondary:'...or wasted energy / no recycling?', requiresImage:true  },
+  wealth:   { label:'Wealth',   icon:'🌱', color:'#d4a843', description:'Consumption & Shopping',  primary:'🛒 Log Sustainable Purchase',     secondary:'...or bought fast fashion / excess?', requiresImage:false },
+};
+const ROLE_XP     = { agility:8, vitality:10, purity:10, wealth:6 };
+const WITNESS_BONUS = 10;
+
+const ECO_STATES = [
+  { min:0,  max:19,  name:'The Ashen Expanse',      color:'#3a3d3a' },
+  { min:20, max:39,  name:'The Sprouting',           color:'#2d5c35' },
+  { min:40, max:59,  name:'The Flourishing',         color:'#3a7a44' },
+  { min:60, max:79,  name:'The Verdant Realm',       color:'#4a9a58' },
+  { min:80, max:100, name:'The Luminous Sanctuary',  color:'#5aba6e' },
+];
+const CLASS_DATA = {
+  agility:  { name:'The Ranger',            icon:'🏹', desc:'Swift and untethered, you tread lightly.'          },
+  vitality: { name:'The Cultivator',        icon:'🌾', desc:'Nourished by the earth, you grow deeply.'           },
+  purity:   { name:'The Purifier',          icon:'🌊', desc:'Clear as water, you cleanse what is tainted.'       },
+  wealth:   { name:'The Merchant of Green', icon:'⚖️', desc:'Every choice a vote for the world you want.'       },
+  default:  { name:'The Ember',             icon:'🔥', desc:'A spark seeking its element.'                      },
+};
+const MOCK_LB = [
+  { id:'u2', name:'GreenSage',    score:88, trustTier:'high', class:'agility',  karma:340 },
+  { id:'u3', name:'PureRoot',     score:74, trustTier:'peer', class:'purity',   karma:210 },
+  { id:'u4', name:'WildHarvest',  score:61, trustTier:'peer', class:'vitality', karma:180 },
+  { id:'u5', name:'SilverStream', score:48, trustTier:'self', class:'wealth',   karma:45  },
+  { id:'u6', name:'DuskWatcher',  score:22, trustTier:'self', class:'agility',  karma:12  },
+];
+const TALE_N = {
+  agility:  ['Your feet have written a story across the earth this week.','Every step was a vote for a greener tomorrow.'],
+  vitality: ['The garden answered your choices with abundance.','Each plant-based meal fed the roots of your world.'],
+  purity:   ['Clean hands, clear streams — you filtered the world around you.','Your discipline turned chaos into clarity.'],
+  wealth:   ['Thoughtful hands touched lightly what they held.','You chose sufficiency over surplus.'],
+};
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+function uuid() { return Math.random().toString(36).slice(2,9).toUpperCase(); }
+function getEcoState(score) { return ECO_STATES.find(s=>score>=s.min&&score<=s.max)||ECO_STATES[0]; }
+function getEcoScore(stats) { return Math.round((stats.agility+stats.vitality+stats.purity+stats.wealth)/4); }
+function getHighestStat(stats) { return Object.entries(stats).sort((a,b)=>b[1]-a[1])[0][0]; }
+function getLowestStat(stats)  { return Object.entries(stats).sort((a,b)=>a[1]-b[1])[0][0]; }
+function getClass(stats) { const h=getHighestStat(stats); return stats[h]>35?CLASS_DATA[h]:CLASS_DATA.default; }
+function getTrustIcon(t) { return t==='high'?'🛡️':t==='peer'?'👀':'📝'; }
+function getLvl(xp) { return Math.floor(xp/100)+1; }
+function getXPPct(xp) { return ((xp%100)/100)*100; }
+
+// Encode a log action into a QR payload
+function makePayload(profile, type, xpGain, actionId) {
+  return JSON.stringify({ v:1, id:actionId, user:profile.name, uid:profile.id, type, label:STAT_CONFIGS[type].label, baseXP:xpGain, roleBonus:ROLE_XP[type], ts:Date.now() });
+}
+
+// ── LOCAL STORAGE ──────────────────────────────────────────────────────────
+const DEF_PROFILE = { id:'local_user_1', name:'EcoWarrior', level:1, xp:0, karma:0, streak:0, lastLogDate:null, carbonDebt:20, stats:{ agility:30, vitality:30, purity:30, wealth:30 }, trustTier:'self' };
+function loadProfile()     { try { const p=localStorage.getItem('crpg_profile'); return p?JSON.parse(p):DEF_PROFILE; } catch{ return DEF_PROFILE; } }
+function saveProfile(p)    { localStorage.setItem('crpg_profile',JSON.stringify(p)); }
+function loadLog()         { try { const l=localStorage.getItem('crpg_actions'); return l?JSON.parse(l):[]; } catch{ return []; } }
+function saveLog(l)        { localStorage.setItem('crpg_actions',JSON.stringify(l)); }
+function loadHashes()      { try { const h=localStorage.getItem('crpg_hashes'); return h?JSON.parse(h):{}; } catch{ return {}; } }
+function saveHashes(h)     { localStorage.setItem('crpg_hashes',JSON.stringify(h)); }
+
+// ── SVG HELPERS ────────────────────────────────────────────────────────────
+function TurbineGroup({x,y,scale,speed}) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${scale})`}>
+      <line x1="0" y1="0" x2="0" y2="50" stroke="#6a7a6e" strokeWidth="3"/>
+      <g style={{animation:`spin-turbine ${speed}s linear infinite`,transformOrigin:'0px 0px'}}>
+        {[0,120,240].map(a=>(
+          <ellipse key={a} cx={Math.cos((a-90)*Math.PI/180)*18} cy={Math.sin((a-90)*Math.PI/180)*18} rx="14" ry="4" fill="#8aaa8e" opacity="0.8" transform={`rotate(${a},0,0)`}/>
+        ))}
+        <circle cx="0" cy="0" r="4" fill="#5a7a5e"/>
+      </g>
+    </g>
+  );
+}
+function FoxSVG({x,y}) {
+  return (
+    <g transform={`translate(${x},${y})`} style={{animation:'float 4s 1s ease-in-out infinite'}}>
+      <ellipse cx="0" cy="-4" rx="10" ry="6" fill="#c86030"/>
+      <polygon points="-4,-10 -7,-18 -1,-10" fill="#c86030"/>
+      <polygon points="4,-10 7,-18 1,-10" fill="#c86030"/>
+      <ellipse cx="0" cy="-4" rx="4" ry="3" fill="#e8a070" opacity="0.8"/>
+      <circle cx="-3" cy="-6" r="1.2" fill="#1a1a18"/><circle cx="3" cy="-6" r="1.2" fill="#1a1a18"/>
+      <path d="M-12 0 Q-5 -2 0 0" stroke="#c86030" strokeWidth="3" strokeLinecap="round" fill="none"/>
+    </g>
+  );
+}
+function BirdSVG({x,y}) {
+  return (
+    <g transform={`translate(${x},${y})`} style={{animation:'float 3s 0.5s ease-in-out infinite'}}>
+      <path d="M-8 0 Q0 -6 8 0" fill="none" stroke="#4a7a9e" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle cx="8" cy="-1" r="3" fill="#5a8aae"/>
+    </g>
+  );
+}
+function Ecosystem({ ecoScore, hasDebt, animKey }) {
+  const state = getEcoState(ecoScore);
+  const level = ECO_STATES.indexOf(state);
+  const stars = Array.from({length:18},(_,i)=>({x:Math.sin(i*137.5)*45+50,y:Math.cos(i*97.3)*30+25,r:0.8,delay:i*0.2}));
+  return (
+    <svg viewBox="0 0 400 225" className="eco-svg" key={animKey}>
+      <defs>
+        <radialGradient id="sky-g" cx="50%" cy="0%" r="100%">
+          <stop offset="0%" stopColor={level>=4?"#0a2028":level>=3?"#0a1a20":level>=2?"#0a1820":level>=1?"#141810":"#1a1a1a"}/>
+          <stop offset="100%" stopColor={level>=4?"#051510":level>=3?"#051210":level>=2?"#050f0a":"#0a0a0a"}/>
+        </radialGradient>
+        <radialGradient id="sun-g" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={level>=4?"#ffe87a":"#ffb030"} stopOpacity="0.9"/>
+          <stop offset="100%" stopColor="transparent"/>
+        </radialGradient>
+        <linearGradient id="gnd-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={level>=3?"#2a5c30":level>=2?"#1e4028":level>=1?"#1a3020":"#1a1c18"}/>
+          <stop offset="100%" stopColor={level>=2?"#162818":"#0f1210"}/>
+        </linearGradient>
+        <linearGradient id="water-g" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1a5a6e"/><stop offset="50%" stopColor="#2a8a9e"/><stop offset="100%" stopColor="#1a5a6e"/>
+        </linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="sglow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="400" height="225" fill="url(#sky-g)"/>
+      {level>=2 && stars.map((s,i)=>(
+        <circle key={i} cx={s.x*4} cy={s.y*1.5} r={s.r} fill="white" opacity="0.5" className="star" style={{animationDelay:`${s.delay}s`}}/>
+      ))}
+      {level>=1 && <circle cx="340" cy="30" r="24" fill="url(#sun-g)" opacity="0.5" filter="url(#sglow)"/>}
+      {level>=1 && <circle cx="340" cy="30" r="12" fill={level>=4?"#ffe87a":"#ffb030"} opacity="0.7"/>}
+      {level===0 && [100,200,320].map((cx,i)=>(
+        <ellipse key={i} cx={cx} cy={50+i*5} rx={60-i*5} ry={22-i*2} fill="#2a2c28" opacity="0.7"/>
+      ))}
+      <path d="M0 155 Q100 145 200 155 Q300 165 400 155 L400 225 L0 225Z" fill="url(#gnd-g)"/>
+      {level>=1 && Array.from({length:30},(_,i)=>(
+        <line key={i} x1={i*14+5} y1="155" x2={i*14+(i%2?-3:3)} y2={145-Math.sin(i)*3} stroke="#3a7a44" strokeWidth="1.5" opacity="0.7"/>
+      ))}
+      {level>=2 && (
+        <path d="M30 175 Q80 168 140 172 Q200 176 260 170 Q310 165 370 168" fill="none" stroke="url(#water-g)" strokeWidth={level>=3?8:4} strokeLinecap="round" opacity="0.8" style={{strokeDasharray:200,strokeDashoffset:200,animation:'stream-flow 3s linear infinite'}}/>
+      )}
+      {level>=3 && <ellipse cx="310" cy="178" rx="55" ry="18" fill="#1a6a7e" opacity="0.6"/>}
+      {level===0 && <>
+        <line x1="200" y1="155" x2="200" y2="110" stroke="#3a3530" strokeWidth="3"/>
+        <line x1="200" y1="130" x2="185" y2="120" stroke="#3a3530" strokeWidth="2"/>
+        <line x1="200" y1="125" x2="215" y2="115" stroke="#3a3530" strokeWidth="2"/>
+      </>}
+      {level>=1 && [60,120,180,250,320,370].map((x,i)=>(
+        <g key={i}>
+          <line x1={x} y1="155" x2={x+(i%2?-4:4)} y2={140} stroke="#3a7a44" strokeWidth="2.5"/>
+          <ellipse cx={x+(i%2?-4:4)} cy={138} rx="5" ry="3" fill="#4a9a5a" transform={`rotate(${i*15},${x+(i%2?-4:4)},138)`}/>
+        </g>
+      ))}
+      {level>=2 && [{x:75,y:152,c:'#e87a9e',r:5},{x:155,y:149,c:'#a87adc',r:4},{x:225,y:151,c:'#e8ca5a',r:5},...(level>=3?[{x:290,y:150,c:'#e87a9e',r:4},{x:350,y:152,c:'#5ae87a',r:5}]:[])].map((f,i)=>(
+        <g key={i} style={{animation:`bloom 0.6s ${i*0.1}s ease both`}}>
+          <line x1={f.x} y1={f.y} x2={f.x} y2={f.y+16} stroke="#3a7a44" strokeWidth="1.5"/>
+          {[0,72,144,216,288].map(a=>(<ellipse key={a} cx={f.x+Math.cos(a*Math.PI/180)*f.r} cy={f.y+Math.sin(a*Math.PI/180)*f.r} rx={f.r-1} ry={f.r-1} fill={f.c} opacity="0.85" transform={`rotate(${a},${f.x},${f.y})`}/>))}
+          <circle cx={f.x} cy={f.y} r="2.5" fill="#ffe87a"/>
+        </g>
+      ))}
+      {level>=3 && <>
+        <rect x="96" y="120" width="8" height="36" fill="#5a3a20" rx="2"/>
+        <circle cx="100" cy="105" r="28" fill="#2a6a3a" opacity="0.9"/>
+        <circle cx="88" cy="115" r="18" fill="#2a7a40" opacity="0.8"/>
+        <circle cx="115" cy="110" r="20" fill="#2a6a38" opacity="0.8"/>
+      </>}
+      {level>=4 && <>
+        <rect x="294" y="118" width="6" height="34" fill="#5a3a20" rx="2"/>
+        <circle cx="297" cy="106" r="22" fill="#3a8a4e" opacity="0.85"/>
+      </>}
+      {level>=1 && <TurbineGroup x={340} y={100} scale={0.7} speed={level>=2?2:4}/>}
+      {level>=2 && <TurbineGroup x={50}  y={110} scale={0.55} speed={3}/>}
+      {level>=3 && <FoxSVG  x={250} y={147}/>}
+      {level>=4 && <BirdSVG x={130} y={90}/>}
+      {level>=4 && [{x:170,c:'#4aeac0'},{x:195,c:'#7a9aea'},{x:210,c:'#ea7aea'},{x:380,c:'#4aeac0'},{x:25,c:'#7aea9a'}].map((p,i)=>(
+        <g key={i} filter="url(#glow)">
+          <line x1={p.x} y1={150} x2={p.x} y2={160} stroke={p.c} strokeWidth="1.5" opacity="0.8"/>
+          <circle cx={p.x} cy={150} r="4" fill={p.c} opacity="0.7"/>
+        </g>
+      ))}
+      {hasDebt && <rect width="400" height="225" fill="#1a1a1a" opacity="0.28" className="debt-shadow" style={{mixBlendMode:'multiply'}}/>}
+    </svg>
+  );
+}
+
+// ── SMALL SHARED COMPONENTS ────────────────────────────────────────────────
+function Toast({msg,icon}) { return <div className="toast">{icon||'🌱'} {msg}</div>; }
+
+function Header({profile, onScan}) {
+  return (
+    <div className="header">
+      <div className="header-top">
+        <div className="header-title">⬡ Carbon RPG</div>
+        <div className="header-meta">
+          <div className="streak-badge">🔥 {profile.streak}</div>
+          <div className="karma-badge">✨ {profile.karma}</div>
+          <button className="scan-btn" onClick={onScan}>📷 Witness</button>
+        </div>
+      </div>
+      <div className="xp-bar-wrap">
+        <div className="level-badge">Lv.{getLvl(profile.xp)}</div>
+        <div className="xp-bar-bg"><div className="xp-bar-fill" style={{width:`${getXPPct(profile.xp)}%`}}/></div>
+        <div className="xp-label">{profile.xp%100}/100 XP</div>
+      </div>
+    </div>
+  );
+}
+
+// ── HOME SCREEN ────────────────────────────────────────────────────────────
+function HomeScreen({profile, animKey, onTale}) {
+  const stats = profile.stats;
+  const ecoScore = getEcoScore(stats);
+  const ecoState = getEcoState(ecoScore);
+  const cls = getClass(stats);
+  const sc = {agility:'#4eca6e',vitality:'#82ca6e',purity:'#4ab8ca',wealth:'#d4a843'};
+  return (
+    <div className="tab-content">
+      <div className="ecosystem-wrap">
+        <Ecosystem ecoScore={ecoScore} hasDebt={profile.carbonDebt>10} animKey={animKey}/>
+        <div className="eco-score-overlay">
+          <span style={{color:ecoState.color,fontWeight:700}}>{ecoScore}</span>
+          <span style={{color:'rgba(255,255,255,0.3)'}}>|</span>
+          <span className="eco-state-name">{ecoState.name.toUpperCase()}</span>
+        </div>
+      </div>
+      <div className="home-section">
+        <div className="class-badge">
+          <div className="class-icon">{cls.icon}</div>
+          <div className="class-info">
+            <div className="class-label">Your Class</div>
+            <div className="class-name">{cls.name}</div>
+            <div className="class-sub">{cls.desc}</div>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4}}>
+            <div style={{fontSize:11,color:'var(--text-muted)'}}>Trust</div>
+            <div style={{fontSize:18}}>{getTrustIcon(profile.trustTier)}</div>
+          </div>
+        </div>
+        <div className="section-title">Vital Signs</div>
+        <div className="stats-grid">
+          {Object.entries(stats).map(([k,v])=>(
+            <div className="stat-card" key={k}>
+              <div className="stat-header"><div className="stat-name">{STAT_CONFIGS[k].label}</div><div className="stat-icon">{STAT_CONFIGS[k].icon}</div></div>
+              <div className="stat-value" style={{color:sc[k]}}>{v}</div>
+              <div className="stat-bar-bg"><div className="stat-bar-fill" style={{width:`${v}%`,background:sc[k]}}/></div>
+              <div style={{fontSize:10,color:'var(--text-muted)',marginTop:2}}>{STAT_CONFIGS[k].description}</div>
+            </div>
+          ))}
+        </div>
+        {profile.carbonDebt>0 && (
+          <div style={{background:'rgba(202,90,78,0.08)',border:'1px solid rgba(202,90,78,0.25)',borderRadius:12,padding:'12px 14px',marginBottom:12,display:'flex',alignItems:'center',gap:10}}>
+            <span style={{fontSize:20}}>🌫️</span>
+            <div>
+              <div style={{fontSize:12,color:'#ca8a7a',fontWeight:700}}>Carbon Debt: {profile.carbonDebt}</div>
+              <div style={{fontSize:11,color:'var(--text-muted)'}}>Log positive actions to clear the shadow.</div>
+            </div>
+          </div>
+        )}
+        <button className="tale-btn" onClick={onTale}><span>📜</span> Generate This Week's Tale</button>
+      </div>
+    </div>
+  );
+}
+
+// ── QR GENERATOR MODAL ─────────────────────────────────────────────────────
+// Shown after a user logs an action so they can share it for witnessing.
+function QRGeneratorModal({ profile, actionId, type, xpGain, onClose, onWitnessed }) {
+  const qrRef = useRef(null);
+  const [witnessed, setWitnessed] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const payload = makePayload(profile, type, xpGain, actionId);
+  const total = xpGain + WITNESS_BONUS;
+
+  useEffect(() => {
+    if (!qrRef.current) return;
+    qrRef.current.innerHTML = '';
+    try {
+      new QRCode(qrRef.current, { text:payload, width:172, height:172, colorDark:'#d4e8d0', colorLight:'#111a14', correctLevel:QRCode.CorrectLevel.H });
+    } catch(e) {
+      qrRef.current.innerHTML = '<div style="color:var(--text-muted);font-size:11px;padding:8px;text-align:center">QR library loading...</div>';
+    }
+  }, [payload]);
+
+  const downloadQR = () => {
+    const c = qrRef.current && qrRef.current.querySelector('canvas');
+    if (!c) return;
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = `carbon-qr-${actionId}.png`;
+    a.click();
+  };
+
+  const copyData = () => {
+    navigator.clipboard.writeText(payload).catch(()=>{});
+    setCopied(true); setTimeout(()=>setCopied(false),2000);
+  };
+
+  const simulateWitness = () => {
+    setWitnessed(true);
+    onWitnessed(WITNESS_BONUS);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={e=>{if(e.target.className==='modal-overlay')onClose()}}>
+      <div className="modal-box">
+        <button className="modal-close" onClick={onClose}>✕</button>
+        <div className="modal-title">🎯 Get Witnessed</div>
+        <div className="modal-sub">Have a friend scan your QR code to verify your action. You earn +{WITNESS_BONUS} Karma bonus and your Trust Tier improves.</div>
+
+        {/* Action summary */}
+        <div style={{display:'flex',alignItems:'center',gap:12,background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:12,padding:'10px 14px',marginBottom:4}}>
+          <div style={{fontSize:26}}>{STAT_CONFIGS[type].icon}</div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:13,color:'var(--text-primary)',fontWeight:700}}>{STAT_CONFIGS[type].label} Action</div>
+            <div style={{fontSize:10,color:'var(--text-muted)',marginTop:2}}>{STAT_CONFIGS[type].description}</div>
+          </div>
+          <div style={{textAlign:'right'}}>
+            <div style={{fontSize:10,color:'var(--text-muted)'}}>Base XP</div>
+            <div style={{fontSize:16,fontWeight:700,color:'var(--accent-gold)'}}>+{xpGain}</div>
+          </div>
+        </div>
+
+        {/* QR code */}
+        <div className="qr-wrap"><div ref={qrRef}/></div>
+        <div className="code-pill">CRPG · {actionId} · {profile.name}</div>
+
+        {/* Reward table */}
+        <div className="reward-table">
+          <div style={{fontSize:10,color:'var(--text-muted)',letterSpacing:2,marginBottom:8,textTransform:'uppercase'}}>Reward Breakdown</div>
+          <div className="reward-row"><span className="reward-label">Base action XP</span><span className="reward-val">+{xpGain} XP</span></div>
+          <div className="reward-row"><span className="reward-label">Role bonus ({STAT_CONFIGS[type].label})</span><span className="reward-val">+{ROLE_XP[type]} XP</span></div>
+          <div className="reward-row"><span className="reward-label">Witness bonus (on scan)</span><span className="reward-val">+{WITNESS_BONUS} Karma</span></div>
+          <div className="reward-row">
+            <span className="reward-label" style={{fontWeight:700,color:'var(--text-primary)'}}>Total if witnessed</span>
+            <span className="reward-total-val">+{total} XP + {WITNESS_BONUS} ✨</span>
+          </div>
+        </div>
+
+        {!witnessed ? <>
+          <button className="witness-btn" onClick={downloadQR}>⬇️ Download QR Code</button>
+          <button className="witness-btn" style={{background:'rgba(78,202,110,0.06)',border:'1px solid rgba(78,202,110,0.2)'}} onClick={copyData}>
+            {copied ? '✅ Copied!' : '📋 Copy QR Data'}
+          </button>
+          <button className="secondary-btn" onClick={simulateWitness}>🧪 Simulate Friend Scan (Demo)</button>
+        </> : (
+          <div style={{background:'rgba(78,202,110,0.1)',border:'1px solid var(--border-glow)',borderRadius:12,padding:14,textAlign:'center',marginTop:12}}>
+            <div style={{fontSize:30,marginBottom:6}}>👀 ✅</div>
+            <div style={{fontSize:14,color:'var(--accent-green)',fontWeight:700}}>Action Witnessed!</div>
+            <div style={{fontSize:12,color:'var(--text-secondary)',marginTop:4}}>+{WITNESS_BONUS} Karma added to your profile.</div>
+          </div>
+        )}
+        <button className="witness-btn" style={{marginTop:10,background:'transparent',border:'1px solid var(--border)',color:'var(--text-muted)'}} onClick={onClose}>Done</button>
+      </div>
+    </div>
+  );
+}
+
+// ── QR SCANNER MODAL ───────────────────────────────────────────────────────
+// Shown when a friend taps the "Witness" button to scan another user's QR.
+function ScanModal({ onClose, onWitness }) {
+  const [view, setView] = useState('scan'); // 'scan' | 'result'
+  const [camState, setCamState] = useState('idle'); // idle | active | denied
+  const [result, setResult] = useState(null);
+  const [errMsg, setErrMsg] = useState(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const rafRef = useRef(null);
+  const streamRef = useRef(null);
+
+  const stopCamera = useCallback(() => {
+    if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
+    if (streamRef.current) { streamRef.current.getTracks().forEach(t=>t.stop()); streamRef.current = null; }
+    setCamState('idle');
+  }, []);
+
+  useEffect(()=>()=>stopCamera(), [stopCamera]);
+
+  const interpretRaw = (raw) => {
+    try {
+      const d = JSON.parse(raw);
+      if (d.v===1 && d.user && d.type && d.baseXP) {
+        const witnessKarma = d.baseXP + WITNESS_BONUS;
+        setResult({ username:d.user, type:d.type, label:d.label||STAT_CONFIGS[d.type]?.label, baseXP:d.baseXP, roleBonus:d.roleBonus||ROLE_XP[d.type]||6, witnessKarma, id:d.id });
+        setView('result');
+      } else { setErrMsg('Not a valid Carbon RPG QR code.'); }
+    } catch { setErrMsg('Could not decode. Try the Demo Scan.'); }
+  };
+
+  const tick = useCallback(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+    if (video.readyState >= 2 && video.videoWidth > 0) {
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      try {
+        const img = ctx.getImageData(0,0,canvas.width,canvas.height);
+        const qr = window.jsQR ? window.jsQR(img.data, img.width, img.height, {inversionAttempts:'dontInvert'}) : null;
+        if (qr && qr.data) { stopCamera(); interpretRaw(qr.data); return; }
+      } catch {}
+    }
+    rafRef.current = requestAnimationFrame(tick);
+  }, [stopCamera]);
+
+  const startCamera = async () => {
+    setErrMsg(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' } });
+      streamRef.current = stream;
+      videoRef.current.srcObject = stream;
+      await videoRef.current.play();
+      setCamState('active');
+      rafRef.current = requestAnimationFrame(tick);
+    } catch {
+      setCamState('denied');
+      setErrMsg('Camera blocked. Use the Demo Scan below.');
+    }
+  };
+
+  const demoScan = () => {
+    stopCamera(); setErrMsg(null);
+    const types = Object.keys(STAT_CONFIGS);
+    const t = types[Math.floor(Math.random()*types.length)];
+    const bxp = ROLE_XP[t] + 3 + Math.floor(Math.random()*7);
+    const names = ['GreenSage','EcoHero','PureSpirit','WildRoot'];
+    interpretRaw(JSON.stringify({ v:1, id:uuid(), user:names[Math.floor(Math.random()*names.length)], uid:'demo', type:t, label:STAT_CONFIGS[t].label, baseXP:bxp, roleBonus:ROLE_XP[t], ts:Date.now() }));
+  };
+
+  const confirmWitness = () => { onWitness(result.witnessKarma, result); onClose(); };
+
+  return (
+    <div className="modal-overlay" onClick={e=>{if(e.target.className==='modal-overlay')onClose()}}>
+      <div className="modal-box">
+        <button className="modal-close" onClick={onClose}>✕</button>
+
+        {view==='scan' && <>
+          <div className="modal-title">📷 Scan to Witness</div>
+          <div className="modal-sub">Scan a friend's QR code to verify their eco-action. You earn Karma; they get a Witness Bonus.</div>
+
+          <div className="qr-viewfinder">
+            <video ref={videoRef} playsInline muted style={{width:'100%',height:'100%',objectFit:'cover',display:camState==='active'?'block':'none'}}/>
+            <canvas ref={canvasRef} className="scan-canvas"/>
+            {camState!=='active' && (
+              <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8,color:'var(--text-muted)',fontSize:12}}>
+                <div style={{fontSize:36}}>📱</div>
+                <div style={{fontSize:11}}>Camera preview</div>
+              </div>
+            )}
+            {camState==='active' && <>
+              <div className="scan-line"/>
+              <div className="corner tl"/><div className="corner tr"/>
+              <div className="corner bl"/><div className="corner br"/>
+            </>}
+          </div>
+
+          {errMsg && <div className="error-banner">{errMsg}</div>}
+
+          {camState==='active' ? (
+            <button className="witness-btn" style={{background:'rgba(202,90,78,0.12)',borderColor:'rgba(202,90,78,0.3)',color:'var(--accent-red)'}} onClick={stopCamera}>⏹ Stop Camera</button>
+          ) : (
+            <button className="witness-btn" onClick={startCamera}>📷 Open Camera to Scan</button>
+          )}
+          <button className="secondary-btn" onClick={demoScan}>🧪 Demo Scan (no camera needed)</button>
+        </>}
+
+        {view==='result' && result && <>
+          <div className="modal-title">👀 Action Found!</div>
+          <div className="modal-sub">Confirm to witness this action and collect your Karma reward.</div>
+
+          <div style={{background:'var(--glow-green)',border:'1px solid var(--border-glow)',borderRadius:14,padding:18,textAlign:'center',margin:'8px 0 14px'}}>
+            <div style={{fontSize:34,marginBottom:6}}>{STAT_CONFIGS[result.type]?.icon||'🌱'}</div>
+            <div style={{fontSize:15,color:'var(--text-primary)',fontWeight:700}}>@{result.username}</div>
+            <div style={{fontSize:12,color:'var(--text-secondary)',marginTop:3}}>completed a <strong>{result.label}</strong> action</div>
+          </div>
+
+          <div className="reward-table">
+            <div style={{fontSize:10,color:'var(--text-muted)',letterSpacing:2,marginBottom:8,textTransform:'uppercase'}}>Your Witness Reward</div>
+            <div className="reward-row"><span className="reward-label">Action XP (passed to witness)</span><span className="reward-val">+{result.baseXP}</span></div>
+            <div className="reward-row"><span className="reward-label">Witness bonus</span><span className="reward-val">+{WITNESS_BONUS}</span></div>
+            <div className="reward-row">
+              <span className="reward-label" style={{fontWeight:700,color:'var(--text-primary)'}}>Total Karma earned</span>
+              <span className="reward-total-val">+{result.witnessKarma} ✨</span>
+            </div>
+          </div>
+
+          <button className="witness-btn" onClick={confirmWitness}>✅ Confirm — Earn +{result.witnessKarma} Karma</button>
+          <button className="secondary-btn" onClick={()=>{setView('scan');setResult(null);setErrMsg(null);}}>← Scan Again</button>
+        </>}
+      </div>
+    </div>
+  );
+}
+
+// ── LOG SCREEN ─────────────────────────────────────────────────────────────
+function LogScreen({ profile, onLog }) {
+  const [modal, setModal] = useState(null);
+  const [localToast, setLocalToast] = useState(null);
+  const fileRef = useRef();
+
+  const showLocalToast = (msg,icon) => { setLocalToast({msg,icon}); setTimeout(()=>setLocalToast(null),3000); };
+
+  const doLog = (type, positive) => {
+    const xpGain = positive ? (ROLE_XP[type] + 3 + Math.floor(Math.random()*6)) : 0;
+    onLog(type, positive, xpGain, null, (res) => {
+      if (positive) setModal({ type, step:'success', xpGained:res.xpGained, actionId:res.actionId, witnessed:false });
+    });
+  };
+
+  const handlePrimary = (type) => {
+    if (STAT_CONFIGS[type].requiresImage) setModal({ type, step:'upload' });
+    else doLog(type, true);
+  };
+
+  const handlePhoto = (type, file) => {
+    if (!file) return;
+    setModal({ type, step:'analyzing' });
+    setTimeout(() => {
+      const valid = Math.random() < 0.7;
+      const hash = `${file.name}_${file.size}_${file.lastModified}`;
+      const hashes = loadHashes();
+      const cat = hashes[type]||[];
+      if (cat.includes(hash)) { setModal(null); showLocalToast("Already honored today — try something new!",'🌱'); return; }
+      if (valid) {
+        const isFirst = !cat.some(h=>h.startsWith(file.name));
+        saveHashes({...hashes,[type]:[...cat.slice(-2),hash]});
+        const xpGain = ROLE_XP[type] + 5 + (isFirst?5:0) + Math.floor(Math.random()*5);
+        onLog(type, true, xpGain, hash, (res) => {
+          setModal({ type, step:'success', xpGained:res.xpGained, actionId:res.actionId, witnessed:false, firstDiscovery:isFirst });
+        });
+      } else {
+        setModal({ type, step:'fail' });
+      }
+    }, 2200);
+  };
+
+  return (
+    <div className="tab-content">
+      {localToast && <Toast msg={localToast.msg} icon={localToast.icon}/>}
+      <div className="log-cards">
+        {Object.entries(STAT_CONFIGS).map(([key,cfg])=>{
+          const val = profile.stats[key];
+          const col = key==='agility'?'#4eca6e':key==='vitality'?'#82ca6e':key==='purity'?'#4ab8ca':'#d4a843';
+          return (
+            <div className="log-card" key={key}>
+              <div className="log-card-header">
+                <div className="log-stat-info">
+                  <div className="log-stat-icon">{cfg.icon}</div>
+                  <div><div className="log-stat-name">{cfg.label}</div><div className="log-stat-val">{cfg.description}</div></div>
+                </div>
+                <div className="log-stat-current" style={{color:col}}>{val}</div>
+              </div>
+              <div style={{height:3,background:'#1a2a1e',borderRadius:2,marginBottom:12,overflow:'hidden'}}>
+                <div style={{width:`${val}%`,height:'100%',background:col,borderRadius:2,transition:'width 0.5s'}}/>
+              </div>
+              <button className="log-primary-btn" style={{background:`linear-gradient(135deg,${col}22,${col}15)`,border:`1px solid ${col}40`,color:col}} onClick={()=>handlePrimary(key)}>{cfg.primary}</button>
+              <button className="log-secondary-btn" onClick={()=>doLog(key,false)}>{cfg.secondary}</button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ── INNER MODALS ── */}
+      {modal && modal.step !== 'witness' && (
+        <div className="modal-overlay" onClick={e=>{if(e.target.className==='modal-overlay')setModal(null)}}>
+          <div className="modal-box">
+            <button className="modal-close" onClick={()=>setModal(null)}>✕</button>
+
+            {modal.step==='upload' && <>
+              <div className="modal-title">📷 Upload Proof</div>
+              <div className="modal-sub">Snap a photo to verify. First-time photos earn a +5 Discovery Bonus.</div>
+              <div className="file-upload-area" onClick={()=>fileRef.current?.click()}>
+                <input ref={fileRef} type="file" accept="image/*" onChange={e=>handlePhoto(modal.type,e.target.files[0])}/>
+                <div style={{fontSize:32,marginBottom:8}}>📷</div>
+                <div style={{fontSize:13,color:'var(--text-secondary)'}}>Tap to upload photo</div>
+                <div style={{fontSize:11,color:'var(--text-muted)',marginTop:4}}>JPG · PNG · HEIC</div>
+              </div>
+              <div style={{fontSize:11,color:'var(--text-muted)',textAlign:'center',marginTop:12}}>🔒 Unique photos earn a +5 First Discovery Bonus</div>
+            </>}
+
+            {modal.step==='analyzing' && <>
+              <div className="modal-title">🔬 Analyzing...</div>
+              <div className="modal-sub">Our AI is verifying your eco-action.</div>
+              <div style={{textAlign:'center',padding:'20px 0',fontSize:40}}>🌿</div>
+              <div style={{fontSize:12,color:'var(--text-muted)',textAlign:'center',marginBottom:8}}>Checking for eco-content...</div>
+              <div className="analyzing-bar"><div className="analyzing-fill"/></div>
+            </>}
+
+            {modal.step==='success' && <>
+              <div style={{textAlign:'center',padding:'12px 0 8px'}}>
+                <div className="success-ring">✅</div>
+                <div className="modal-title" style={{textAlign:'center'}}>Action Logged!</div>
+                <div style={{fontSize:13,color:'var(--text-secondary)',textAlign:'center',marginTop:4}}>
+                  +{modal.xpGained} XP earned
+                  {modal.firstDiscovery && <span style={{color:'var(--accent-gold)'}}> · ⭐ First Discovery +5</span>}
+                </div>
+              </div>
+              <div className="witness-box">
+                <div style={{fontSize:12,color:'var(--text-muted)',marginBottom:8,lineHeight:1.6}}>
+                  Get a friend to scan your QR code for an extra <strong style={{color:'var(--accent-green)'}}>+{WITNESS_BONUS} Karma</strong> and a Trust Tier boost.
+                </div>
+                {!modal.witnessed ? (
+                  <button className="witness-btn" onClick={()=>setModal(m=>({...m,step:'witness'}))}>
+                    🎯 Generate QR Code — Get Witnessed
+                  </button>
+                ) : (
+                  <div style={{color:'var(--accent-green)',fontWeight:700,fontSize:13}}>👀 Witnessed! Karma Bonus Applied. 🎉</div>
+                )}
+              </div>
+              <button className="witness-btn" style={{marginTop:10,background:'transparent',border:'1px solid var(--border)',color:'var(--text-muted)'}} onClick={()=>setModal(null)}>Done</button>
+            </>}
+
+            {modal.step==='fail' && <>
+              <div style={{textAlign:'center',padding:'12px 0 8px'}}>
+                <div style={{fontSize:48}}>🌫️</div>
+                <div className="modal-title" style={{textAlign:'center',marginTop:8}}>Couldn't Verify</div>
+                <div style={{fontSize:13,color:'var(--text-muted)',textAlign:'center',marginTop:6,lineHeight:1.6}}>
+                  AI couldn't confirm from the photo. Try a clearer image, or log it as self-reported.
+                </div>
+              </div>
+              <button className="witness-btn" style={{marginTop:16}} onClick={()=>setModal(null)}>Try Again</button>
+            </>}
+          </div>
+        </div>
+      )}
+
+      {/* QR Generator is a full-screen modal — rendered outside the generic wrapper */}
+      {modal && modal.step==='witness' && (
+        <QRGeneratorModal
+          profile={profile}
+          actionId={modal.actionId || uuid()}
+          type={modal.type}
+          xpGain={modal.xpGained}
+          onClose={()=>setModal(m=>({...m,step:'success'}))}
+          onWitnessed={(bonus)=>{
+            setModal(m=>({...m,step:'success',witnessed:true}));
+            showLocalToast(`+${bonus} Karma! You've been witnessed! 👀`,'✨');
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// ── LEADERBOARD ────────────────────────────────────────────────────────────
+function LeaderboardScreen({profile}) {
+  const [filter, setFilter] = useState('all');
+  const ecoScore = getEcoScore(profile.stats);
+  const all = [...MOCK_LB, { id:'local_user_1', name:profile.name, score:ecoScore, trustTier:profile.trustTier, class:getHighestStat(profile.stats), karma:profile.karma, isUser:true }].sort((a,b)=>b.score-a.score);
+  const filtered = filter==='high' ? all.filter(u=>u.trustTier==='high') : all;
+  const rc = (i) => i===0?'gold':i===1?'silver':i===2?'bronze':'';
+  return (
+    <div className="tab-content">
+      <div className="leaderboard-wrap">
+        <div style={{marginBottom:16}}>
+          <div className="section-title">Global Rankings</div>
+          <div style={{fontSize:12,color:'var(--text-muted)'}}>Updated as you log actions.</div>
+        </div>
+        <div className="lb-filter">
+          <button className={`lb-filter-btn${filter==='all'?' active':''}`} onClick={()=>setFilter('all')}>🌍 All Players</button>
+          <button className={`lb-filter-btn${filter==='high'?' active':''}`} onClick={()=>setFilter('high')}>🛡️ High Trust</button>
+        </div>
+        <ol style={{listStyle:'none'}}>
+          {filtered.map((u,i)=>(
+            <li key={u.id} className={`lb-entry${u.isUser?' is-user':''}`} style={{animationDelay:`${i*0.05}s`}}>
+              <div className={`lb-rank ${rc(i)}`}>#{i+1}</div>
+              <div className="lb-avatar">{CLASS_DATA[u.class]?.icon||'🔥'}</div>
+              <div className="lb-info">
+                <div className="lb-name">{u.name}{u.isUser&&<span style={{fontSize:10,color:'var(--accent-green)',marginLeft:6}}>YOU</span>}</div>
+                <div className="lb-class">{CLASS_DATA[u.class]?.name||'Ember'} · Karma: {u.karma||0}</div>
+              </div>
+              <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:2}}>
+                <div className="lb-score">{u.score}</div>
+                <div style={{fontSize:14}}>{getTrustIcon(u.trustTier)}</div>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div style={{fontSize:10,color:'var(--text-muted)',textAlign:'center',marginTop:16,lineHeight:1.8}}>
+          🛡️ High Trust (50%+ Witnessed) · 👀 Peer Witnessed · 📝 Self-Reported
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── TALE MODAL ─────────────────────────────────────────────────────────────
+function TaleModal({profile, onClose}) {
+  const stats = profile.stats;
+  const high = getHighestStat(stats);
+  const low  = getLowestStat(stats);
+  const ecoState = getEcoState(getEcoScore(stats));
+  return (
+    <div className="modal-overlay" onClick={e=>{if(e.target.className==='modal-overlay')onClose()}}>
+      <div className="modal-box">
+        <button className="modal-close" onClick={onClose}>✕</button>
+        <div style={{textAlign:'center',marginBottom:4}}><div style={{fontSize:36}}>📜</div></div>
+        <div className="modal-title" style={{textAlign:'center'}}>This Week's Tale</div>
+        <div className="modal-sub" style={{textAlign:'center'}}>A chronicle of your Sanctuary's journey</div>
+        <div className="tale-bg">
+          <div className="tale-text">
+            This week, your <span className="tale-highlight">{STAT_CONFIGS[high].label} {STAT_CONFIGS[high].icon}</span> guided you like a north star. {TALE_N[high][0]}
+            <br/><br/>
+            Yet a shadow lingered where your <span style={{color:'var(--accent-red)'}}>{STAT_CONFIGS[low].label} {STAT_CONFIGS[low].icon}</span> waits for deeper attention. {TALE_N[low][1]}
+            <br/><br/>
+            Your Sanctuary's <span className="tale-highlight">{ecoState.name}</span> reflects this journey — a world both strong and still becoming.
+          </div>
+        </div>
+        <div style={{display:'flex',justifyContent:'space-between',marginTop:16,gap:8}}>
+          {Object.entries(stats).map(([k,v])=>(
+            <div key={k} style={{flex:1,textAlign:'center'}}>
+              <div style={{fontSize:18}}>{STAT_CONFIGS[k].icon}</div>
+              <div style={{fontSize:11,color:'var(--text-muted)',letterSpacing:1}}>{v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── CARBON CODEX ──────────────────────────────────────────────────────────
+const CODEX_ENTRIES = [
+  { stat:'agility', title:'The Walker\'s Rune', art:'forest', lines:['A lone traveler charts their course without iron and smoke.','The path remembers every footfall. The earth is grateful.'] },
+  { stat:'vitality', title:'The Root Chronicle', art:'garden', lines:['From seed to table, no creature yielded its life today.','The harvest sings of restraint — and abundance.'] },
+  { stat:'purity', title:'The Clarity Inscription', art:'water', lines:['What was broken was gathered. What was tainted was cleared.','The stream flows cleaner for your passing.'] },
+  { stat:'wealth', title:'The Merchant\'s Vow', art:'market', lines:['Hands opened wide chose only what the world could spare.','Enough is a word worn smooth by those who know it.'] },
+];
+const ART_PALETTES = {
+  forest: { bg:'#091610', colors:['#2a7a44','#1a5a30','#3a9a58','#4eca6e','#82ca6e'] },
+  garden: ['#8a5a20','#c86030','#e8a070','#4eca6e','#d4a843'],
+  water:  ['#1a4a6a','#2a8a9e','#4ab8ca','#7adcf0','#1a2a4a'],
+  market: ['#7a5a2a','#d4a843','#c8902a','#f0c86a','#4a3a1a'],
+};
+function CodexArtSVG({ art, stat, seed }) {
+  const pal = stat==='agility'?['#2a7a44','#1a5a30','#3a9a58','#4eca6e','#82ca6e']:
+              stat==='vitality'?['#8a5a20','#c86030','#e8a070','#4eca6e','#d4a843']:
+              stat==='purity'?['#1a4a6a','#2a8a9e','#4ab8ca','#7adcf0','#1a2a4a']:
+              ['#7a5a2a','#d4a843','#c8902a','#f0c86a','#4a3a1a'];
+  const bg  = stat==='agility'?'#091610':stat==='vitality'?'#100d06':stat==='purity'?'#040c14':'#0e0a04';
+  const rng = (n,s) => { let x=Math.sin(n*9301+s*49297+233)*100000; return x-Math.floor(x); };
+  const trees = Array.from({length:7},(_,i)=>({ x:(i+1)*52+rng(seed,i)*20-10, h:30+rng(seed,i+10)*30, w:8+rng(seed,i+20)*10 }));
+  const particles = Array.from({length:12},(_,i)=>({ x:rng(seed,i+30)*400, y:rng(seed,i+40)*88, r:rng(seed,i+50)*2+0.5, c:pal[i%pal.length], delay:rng(seed,i)*4 }));
+  if (stat==='agility') return (
+    <svg viewBox="0 0 400 88" style={{width:'100%',height:88,display:'block'}}>
+      <rect width="400" height="88" fill={bg}/>
+      <rect x="0" y="62" width="400" height="26" fill="#1a3a22" opacity="0.8"/>
+      {trees.map((t,i)=>(
+        <g key={i}>
+          <rect x={t.x-1} y={62-t.h} width={3} height={t.h} fill={pal[1]} opacity="0.9"/>
+          <ellipse cx={t.x} cy={62-t.h} rx={t.w/2} ry={t.w/3+4} fill={pal[i%3]} opacity="0.85"/>
+        </g>
+      ))}
+      {particles.map((p,i)=>( <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={p.c} opacity="0.5" className="spore" style={{animationDuration:`${3+p.delay}s`,animationDelay:`${p.delay}s`}}/> ))}
+      <circle cx="340" cy="18" r="10" fill="#ffe87a" opacity="0.25"/>
+    </svg>
+  );
+  if (stat==='vitality') return (
+    <svg viewBox="0 0 400 88" style={{width:'100%',height:88,display:'block'}}>
+      <rect width="400" height="88" fill={bg}/>
+      {Array.from({length:5},(_,i)=>(
+        <g key={i} transform={`translate(${60+i*70},${70})`}>
+          <line x1="0" y1="0" x2="0" y2={-25-i%2*8} stroke={pal[1]} strokeWidth="2"/>
+          {[-1,1].map(d=>(<line key={d} x1="0" y1={-15-i%2*5} x2={d*12} y2={-22-i%2*6} stroke={pal[2]} strokeWidth="1.5" strokeLinecap="round"/>))}
+          <ellipse cx="0" cy={-27-i%2*8} rx="8" ry="5" fill={pal[i%3]} opacity="0.85"/>
+        </g>
+      ))}
+      {particles.map((p,i)=>( <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={p.c} opacity="0.45" className="spore" style={{animationDuration:`${4+p.delay}s`,animationDelay:`${p.delay}s`}}/> ))}
+    </svg>
+  );
+  if (stat==='purity') return (
+    <svg viewBox="0 0 400 88" style={{width:'100%',height:88,display:'block'}}>
+      <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#1a4a6e"/><stop offset="50%" stopColor="#2a8a9e"/><stop offset="100%" stopColor="#1a4a6e"/></linearGradient></defs>
+      <rect width="400" height="88" fill={bg}/>
+      <path d="M0 55 Q100 45 200 55 Q300 65 400 55 L400 88 L0 88Z" fill="url(#wg)" opacity="0.7"/>
+      <path d="M0 65 Q80 58 160 65 Q240 72 320 65 Q360 61 400 65" fill="none" stroke="#4ab8ca" strokeWidth="1.5" opacity="0.4"/>
+      {Array.from({length:8},(_,i)=>(<circle key={i} cx={40+i*46} cy={50+Math.sin(i)*5} r={2+i%2} fill="#7adcf0" opacity="0.3"/>))}
+      {particles.slice(0,8).map((p,i)=>(<circle key={i} cx={p.x} cy={p.y*0.6} r={p.r} fill={p.c} opacity="0.4"/>))}
+    </svg>
+  );
+  return (
+    <svg viewBox="0 0 400 88" style={{width:'100%',height:88,display:'block'}}>
+      <rect width="400" height="88" fill={bg}/>
+      {Array.from({length:6},(_,i)=>(<rect key={i} x={20+i*62} y={30+i%2*10} width={40+i%3*10} height={28-i%2*4} rx="3" fill={pal[i%pal.length]} opacity="0.25"/>))}
+      {particles.slice(0,6).map((p,i)=>(<circle key={i} cx={p.x} cy={p.y} r={p.r+0.5} fill={p.c} opacity="0.35"/>))}
+      <path d="M0 78 L400 78" stroke={pal[1]} strokeWidth="1" opacity="0.3" strokeDasharray="6 4"/>
+    </svg>
+  );
+}
+function CodexScreen({ profile }) {
+  const log = loadLog();
+  const [expanded, setExpanded] = useState(null);
+  const statColor = { agility:'#4eca6e', vitality:'#82ca6e', purity:'#4ab8ca', wealth:'#d4a843' };
+  const totalLogs = log.length;
+  const byType = Object.fromEntries(Object.keys(STAT_CONFIGS).map(k=>[k, log.filter(a=>a.type===k).length]));
+  // Generate entries from log history. Each stat gets an entry if at least 1 log exists.
+  const entries = Object.keys(STAT_CONFIGS).filter(k=>byType[k]>0 || true).map((k,i) => {
+    const tpl = CODEX_ENTRIES.find(e=>e.stat===k) || CODEX_ENTRIES[0];
+    const count = byType[k]||0;
+    const unlocked = count > 0 || profile.stats[k] > 20;
+    return { ...tpl, stat:k, count, unlocked, seed:i+profile.xp };
+  });
+  const ecoScore = getEcoScore(profile.stats);
+  const rarity = ecoScore>70?'Legendary':ecoScore>50?'Rare':ecoScore>30?'Uncommon':'Common';
+  const rarityColor = ecoScore>70?'#d4a843':ecoScore>50?'#9b72ca':ecoScore>30?'#4ab8ca':'#4a6650';
+  return (
+    <div className="tab-content">
+      <div className="codex-wrap">
+        <div>
+          <div className="section-title">Carbon Codex</div>
+          <div style={{fontSize:12,color:'var(--text-muted)',marginBottom:14,lineHeight:1.6}}>Your living field journal — illuminated by every action you take. Each entry is unique to your journey.</div>
+        </div>
+        <div className="codex-stats-bar">
+          {[{lbl:'Entries',val:totalLogs||'0'},{lbl:'Rarity',val:rarity,col:rarityColor},{lbl:'Chapters',val:`${entries.filter(e=>e.unlocked).length}/4`},{lbl:'Score',val:ecoScore}].map((s,i)=>(
+            <div className="codex-stat-pill" key={i}>
+              <div className="codex-stat-pill-val" style={{color:s.col||'var(--accent-green)'}}>{s.val}</div>
+              <div className="codex-stat-pill-lbl">{s.lbl}</div>
+            </div>
+          ))}
+        </div>
+        {entries.map((entry, i) => {
+          const col = statColor[entry.stat];
+          const isExpanded = expanded === i;
+          return (
+            <div className="codex-entry" key={i} style={{animationDelay:`${i*0.08}s`,opacity:entry.unlocked?1:0.4}} onClick={()=>setExpanded(isExpanded?null:i)}>
+              <div className="codex-entry-header">
+                <div>
+                  <div className="codex-title" style={{color:entry.unlocked?'var(--text-primary)':'var(--text-muted)'}}>{entry.unlocked ? entry.title : '??? Locked Entry ???'}</div>
+                  <div className="codex-date" style={{color:col,marginTop:3}}>
+                    {entry.unlocked ? `${STAT_CONFIGS[entry.stat].label} · ${entry.count} actions recorded` : `Log ${STAT_CONFIGS[entry.stat].label} actions to unlock`}
+                  </div>
+                </div>
+                <div style={{fontSize:22,opacity:entry.unlocked?1:0.3}}>{STAT_CONFIGS[entry.stat].icon}</div>
+              </div>
+              {entry.unlocked && (
+                <div className="codex-entry-art">
+                  <CodexArtSVG art={entry.art} stat={entry.stat} seed={entry.seed}/>
+                  <div style={{position:'absolute',inset:0,background:`linear-gradient(to bottom, transparent 50%, #0f1e12 100%)`}}/>
+                </div>
+              )}
+              {isExpanded && entry.unlocked && (
+                <div className="codex-entry-body">
+                  {entry.lines.map((l,j)=>(<p key={j} className="codex-text" style={{animationDelay:`${j*0.1}s`}}>{l}</p>))}
+                  <div className="codex-tags">
+                    <span className="codex-tag" style={{color:col,borderColor:`${col}40`,background:`${col}12`}}>{STAT_CONFIGS[entry.stat].label}</span>
+                    <span className="codex-tag" style={{color:'var(--text-muted)',borderColor:'var(--border)',background:'transparent'}}>{rarity}</span>
+                    {entry.count>=5 && <span className="codex-tag" style={{color:'var(--accent-gold)',borderColor:'rgba(212,168,67,0.3)',background:'rgba(212,168,67,0.08)'}}>Adept</span>}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <div style={{textAlign:'center',padding:'8px 0 4px',fontSize:11,color:'var(--text-muted)',lineHeight:1.7}}>
+          📜 Each chapter deepens as you log more actions.<br/>Rare entries unlock at Eco Score 50+.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── ALCHEMY LAB ────────────────────────────────────────────────────────────
+const POTION_RECIPES = [
+  { id:'verdant', name:'Verdant Surge', icon:'🌿', needs:{agility:15,vitality:15}, effect:'2× XP on next Agility & Vitality log', color:'#4eca6e', desc:'Brewed from the union of movement and nourishment. The body and earth become one.' },
+  { id:'azure',   name:'Azure Clarity', icon:'💧', needs:{purity:20,agility:10},   effect:'Carbon Debt reduced by 15', color:'#4ab8ca', desc:'Crystal waters meet swift passage. What was murky in your world is made clear.' },
+  { id:'golden',  name:'Golden Balance', icon:'⚖️', needs:{wealth:20,vitality:10}, effect:'Streak protection for 1 day', color:'#d4a843', desc:'Conscious wealth meeting sustenance. The merchant who plants also reaps from time.' },
+  { id:'violet',  name:'Violet Ascendance', icon:'🌌', needs:{agility:20,purity:20,wealth:20}, effect:'Earn +30 Karma instantly', color:'#9b72ca', desc:'The rarest brew. All paths converging in a single shimmering moment of alignment.' },
+  { id:'ember',   name:'Ember Phoenix', icon:'🔥', needs:{vitality:25,purity:15},  effect:'Restore 10 to lowest stat', color:'#ca8a4e', desc:'Fire from the hearth of the cultivator. What withered finds its way back to light.' },
+];
+const LOAD_ALCHEMY = () => { try{return JSON.parse(localStorage.getItem('crpg_alchemy')||'[]');}catch{return [];} };
+const SAVE_ALCHEMY = (a) => localStorage.setItem('crpg_alchemy',JSON.stringify(a));
+function CauldronSVG({ color, bubbling }) {
+  const c = color || '#4eca6e';
+  const [tick, setTick] = useState(0);
+  useEffect(()=>{ if(!bubbling) return; const t=setInterval(()=>setTick(x=>x+1),900); return ()=>clearInterval(t); },[bubbling]);
+  const bubbles = bubbling ? Array.from({length:5},(_,i)=>({ x:55+Math.sin(i*2.3+tick)*28, delay:i*0.4, size:4+i%3*2 })) : [];
+  return (
+    <svg viewBox="0 0 180 160" className="cauldron-svg">
+      <defs>
+        <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={c} stopOpacity="0.8"/><stop offset="100%" stopColor={c} stopOpacity="0.3"/></linearGradient>
+        <radialGradient id="grd" cx="50%" cy="80%" r="60%"><stop offset="0%" stopColor={c} stopOpacity="0.15"/><stop offset="100%" stopColor="transparent"/></radialGradient>
+      </defs>
+      {/* Glow */}
+      <ellipse cx="90" cy="140" rx="60" ry="12" fill={c} opacity="0.08"/>
+      {/* Cauldron body */}
+      <path d="M30 90 Q28 135 90 142 Q152 135 150 90Z" fill="#1a2018" stroke="#3a4a3e" strokeWidth="2"/>
+      <path d="M30 90 Q28 135 90 142 Q152 135 150 90Z" fill="url(#grd)"/>
+      {/* Liquid */}
+      {bubbling && <path d={`M35 95 Q60 ${88+Math.sin(tick)*4} 90 95 Q120 ${102+Math.cos(tick)*4} 145 95 L145 135 Q90 140 35 135Z`} fill="url(#cg)" opacity="0.85"/>}
+      {!bubbling && <path d="M35 110 Q90 105 145 110 L145 135 Q90 140 35 135Z" fill={c} opacity="0.2"/>}
+      {/* Rim */}
+      <ellipse cx="90" cy="90" rx="60" ry="12" fill="#2a3028" stroke="#4a5a4e" strokeWidth="2"/>
+      {/* Handles */}
+      <path d="M32 95 Q16 85 18 72 Q20 60 32 60" fill="none" stroke="#4a5a4e" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M148 95 Q164 85 162 72 Q160 60 148 60" fill="none" stroke="#4a5a4e" strokeWidth="5" strokeLinecap="round"/>
+      {/* Legs */}
+      {[55,90,125].map((x,i)=>(<line key={i} x1={x} y1="140" x2={x+(i-1)*6} y2="156" stroke="#3a4030" strokeWidth="4" strokeLinecap="round"/>))}
+      {/* Bubbles */}
+      {bubbles.map((b,i)=>(
+        <circle key={`${i}-${tick}`} cx={b.x} cy={92} r={b.size} fill={c} opacity="0.7" className="brew-bubble"
+          style={{animation:`bubble-rise ${1.2+b.delay}s ease-out forwards`,animationDelay:`${b.delay}s`}}/>
+      ))}
+      {/* Steam */}
+      {bubbling && [70,90,110].map((x,i)=>(
+        <path key={i} d={`M${x} 80 Q${x+6} 68 ${x-4} 56 Q${x+5} 44 ${x} 32`} fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" opacity="0.3"
+          style={{animation:`float-spore ${2+i*0.3}s ease-in-out infinite`,animationDelay:`${i*0.4}s`}}/>
+      ))}
+    </svg>
+  );
+}
+function AlchemyScreen({ profile, onBrew }) {
+  const [selected, setSelected] = useState([]);
+  const [brewing, setBrewing] = useState(false);
+  const [result, setResult] = useState(null);
+  const [activePotions, setActivePotions] = useState(LOAD_ALCHEMY);
+  const stats = profile.stats;
+  // Compute which ingredients (stat points in ranges) the user can add
+  const ingredients = [
+    { stat:'agility',  icon:'🏃', name:'Swift Essence',   color:'#4eca6e', amount:Math.floor(stats.agility/5),  cost:5 },
+    { stat:'vitality', icon:'🌿', name:'Root Extract',    color:'#82ca6e', amount:Math.floor(stats.vitality/5), cost:5 },
+    { stat:'purity',   icon:'💧', name:'Crystal Dew',     color:'#4ab8ca', amount:Math.floor(stats.purity/5),   cost:5 },
+    { stat:'wealth',   icon:'🌱', name:'Green Coin',      color:'#d4a843', amount:Math.floor(stats.wealth/5),   cost:5 },
+  ];
+  const toggleIngredient = (stat) => {
+    setResult(null);
+    setSelected(prev => prev.includes(stat) ? prev.filter(s=>s!==stat) : [...prev,stat]);
+  };
+  const canBrew = selected.length >= 2;
+  // Match recipe
+  const matchedRecipe = POTION_RECIPES.find(r => {
+    const needStats = Object.keys(r.needs);
+    return needStats.every(s=>selected.includes(s) && stats[s]>=r.needs[s]);
+  });
+  const brewColor = matchedRecipe?.color || '#4eca6e';
+  const doBrew = () => {
+    if (!canBrew) return;
+    setBrewing(true);
+    setTimeout(() => {
+      setBrewing(false);
+      if (matchedRecipe) {
+        const newPotion = { ...matchedRecipe, brewedAt: Date.now(), duration: 120 };
+        const updated = [...activePotions.filter(p=>p.id!==matchedRecipe.id), newPotion];
+        setActivePotions(updated); SAVE_ALCHEMY(updated);
+        setResult({ success:true, recipe:matchedRecipe });
+        if (onBrew) onBrew(matchedRecipe);
+      } else {
+        setResult({ success:false });
+      }
+      setSelected([]);
+    }, 2200);
+  };
+  const timeLeft = (p) => { const s=Math.max(0,120-Math.floor((Date.now()-p.brewedAt)/1000)); return `${Math.floor(s/60)}m ${s%60}s`; };
+  return (
+    <div className="tab-content">
+      <div className="alchemy-wrap">
+        <div><div className="section-title">Alchemy Lab</div>
+          <div style={{fontSize:12,color:'var(--text-muted)',marginBottom:16,lineHeight:1.6}}>Combine your earned stat essences to brew powerful potions. Each brew ritual costs stat points but grants mighty boons.</div>
+        </div>
+        <div className="cauldron-stage">
+          <CauldronSVG color={selected.length>0?brewColor:undefined} bubbling={brewing||selected.length>1}/>
+          {selected.length===0 && !brewing && (
+            <div style={{fontSize:12,color:'var(--text-muted)',marginTop:-8,textAlign:'center'}}>Select 2+ ingredients below</div>
+          )}
+          {selected.length>0 && !brewing && (
+            <div style={{fontSize:12,color:brewColor,marginTop:-8,textAlign:'center',fontWeight:700}}>
+              {selected.map(s=>STAT_CONFIGS[s].label).join(' + ')} {matchedRecipe?'→ '+matchedRecipe.name:'→ Unknown Brew'}
+            </div>
+          )}
+          {brewing && <div style={{fontSize:12,color:brewColor,marginTop:-8,textAlign:'center',fontWeight:700,animation:'shimmer 1s linear infinite'}}>✨ Brewing…</div>}
+        </div>
+        <div className="ingredient-grid">
+          {ingredients.map(ing=>(
+            <div key={ing.stat} className={`ingredient-card${selected.includes(ing.stat)?' selected':''}`} onClick={()=>toggleIngredient(ing.stat)}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                <div style={{fontSize:26}}>{ing.icon}</div>
+                <div style={{background:`${ing.color}20`,border:`1px solid ${ing.color}40`,borderRadius:8,padding:'2px 7px',fontSize:11,color:ing.color,fontWeight:700}}>×{ing.amount}</div>
+              </div>
+              <div className="ingredient-name" style={{color:selected.includes(ing.stat)?ing.color:'var(--text-primary)'}}>{ing.name}</div>
+              <div className="ingredient-cost">{STAT_CONFIGS[ing.stat].label} · {stats[ing.stat]}/100</div>
+              <div style={{height:3,background:'#1a2a1e',borderRadius:2,marginTop:6,overflow:'hidden'}}>
+                <div style={{width:`${stats[ing.stat]}%`,height:'100%',background:ing.color,borderRadius:2}}/>
+              </div>
+              {selected.includes(ing.stat) && <div style={{position:'absolute',top:8,right:8,fontSize:14}}>✓</div>}
+            </div>
+          ))}
+        </div>
+        {result && result.success && (
+          <div className="potion-result">
+            <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:8}}>
+              <div style={{fontSize:32}}>{result.recipe.icon}</div>
+              <div><div className="potion-name">{result.recipe.name}</div><div className="potion-effect">{result.recipe.effect}</div></div>
+            </div>
+            <div style={{fontSize:11,color:'var(--text-muted)',fontStyle:'italic',marginTop:8,lineHeight:1.7}}>{result.recipe.desc}</div>
+          </div>
+        )}
+        {result && !result.success && (
+          <div style={{background:'rgba(202,90,78,0.08)',border:'1px solid rgba(202,90,78,0.2)',borderRadius:12,padding:14,marginBottom:12,textAlign:'center'}}>
+            <div style={{fontSize:28,marginBottom:6}}>🌫️</div>
+            <div style={{fontSize:13,color:'#ca8a7a',fontWeight:700}}>The brew dissolved into ash.</div>
+            <div style={{fontSize:11,color:'var(--text-muted)',marginTop:4}}>No matching recipe found. Try a different combination.</div>
+          </div>
+        )}
+        <button className="brew-btn" disabled={!canBrew||brewing}
+          onClick={doBrew}
+          style={{background:canBrew?`linear-gradient(135deg,${brewColor}30,${brewColor}18)`:'var(--bg-card)',border:`1px solid ${canBrew?brewColor+'60':'var(--border)'}`,color:canBrew?brewColor:'var(--text-muted)',cursor:canBrew?'pointer':'not-allowed'}}>
+          {brewing?'✨ Brewing the Essence…':canBrew?`🔮 Brew ${matchedRecipe?matchedRecipe.name:'Unknown Potion'}`:'Select ingredients to begin'}
+        </button>
+        {activePotions.length>0 && <>
+          <div className="section-title" style={{marginTop:20}}>Active Brews</div>
+          <div className="active-potions">
+            {activePotions.map(p=>(
+              <div key={p.id} className="active-potion-pill">
+                <div style={{fontSize:22}}>{p.icon}</div>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:12,color:p.color,fontWeight:700}}>{p.name}</div>
+                  <div style={{fontSize:10,color:'var(--text-muted)',marginBottom:4}}>{p.effect}</div>
+                  <div className="potion-timer-bar"><div className="potion-timer-fill" style={{width:`${Math.max(0,100-(Date.now()-p.brewedAt)/1200)}%`,background:`linear-gradient(90deg,${p.color},var(--accent-blue))`}}/></div>
+                </div>
+                <div style={{fontSize:10,color:'var(--text-muted)',minWidth:36,textAlign:'right'}}>{timeLeft(p)}</div>
+              </div>
+            ))}
+          </div>
+        </>}
+        <div style={{marginTop:16}}>
+          <div className="section-title">Known Recipes</div>
+          {POTION_RECIPES.map(r=>(
+            <div key={r.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+              <div style={{fontSize:18}}>{r.icon}</div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:12,color:r.color,fontWeight:700}}>{r.name}</div>
+                <div style={{fontSize:10,color:'var(--text-muted)'}}>{Object.entries(r.needs).map(([s,v])=>`${STAT_CONFIGS[s].label} ≥${v}`).join(' + ')}</div>
+              </div>
+              <div style={{fontSize:10,color:'var(--text-muted)',maxWidth:90,textAlign:'right',lineHeight:1.4}}>{r.effect}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── CELESTIAL MAP ──────────────────────────────────────────────────────────
+const CONSTELLATION_NAMES = ['Viridan Serpent','Amber Phoenix','Azure Leviathan','Verdant Lotus','Prismatic Moth'];
+const CELESTIAL_MILESTONES = [
+  { id:'first_light', icon:'⭐', title:'First Light',     desc:'Log your first eco-action', check:(log)=>log.length>=1 },
+  { id:'twin_stars',  icon:'✨', title:'Twin Stars',      desc:'Log 5 different actions',   check:(log)=>log.length>=5 },
+  { id:'constellation', icon:'🌌', title:'Constellation Born', desc:'Reach Eco Score 40',  check:(_,score)=>score>=40 },
+  { id:'nebula',      icon:'🔭', title:'Nebula Formed',   desc:'7-day streak achieved',     check:(_,__,streak)=>streak>=7 },
+  { id:'supernova',   icon:'💫', title:'Supernova',       desc:'Reach Eco Score 80',        check:(_,score)=>score>=80 },
+];
+function CelestialSVG({ profile }) {
+  const log = loadLog();
+  const ecoScore = getEcoScore(profile.stats);
+  const stats = profile.stats;
+  // Generate stars from log — each action becomes a star at a deterministic position
+  const rng = (n) => { let x=Math.sin(n*9301+49297)*100000; return x-Math.floor(x); };
+  const bgStars = Array.from({length:60},(_,i)=>({ x:rng(i)*380+10, y:rng(i+100)*200+10, r:rng(i+200)*1.2+0.3, op:rng(i+300)*0.5+0.2, delay:rng(i+400)*5 }));
+  // Player's constellation: stars from stats
+  const statKeys = Object.keys(stats);
+  const centerX = 190, centerY = 110;
+  const armAngles = [0, 90, 180, 270];
+  const constellationStars = statKeys.map((k,i)=>{
+    const val = stats[k];
+    const angle = (armAngles[i] + val * 0.4) * Math.PI / 180;
+    const dist = 40 + val * 0.5;
+    return { x:centerX + Math.cos(angle)*dist, y:centerY + Math.sin(angle)*dist, val, stat:k, lit:val>20 };
+  });
+  // Log history stars (last 10)
+  const recentLogs = log.slice(0,10);
+  const logStars = recentLogs.map((a,i)=>({ x:20+rng(i*3)*340, y:20+rng(i*3+1)*180, stat:a.type, lit:true }));
+  const statColorMap = {agility:'#4eca6e',vitality:'#82ca6e',purity:'#7adcf0',wealth:'#f0c86a'};
+  // Constellation lines
+  const lines = constellationStars.filter(s=>s.lit).map((s,i,arr)=>{
+    const next = arr[(i+1)%arr.length];
+    return { x1:s.x, y1:s.y, x2:next.x, y2:next.y };
+  });
+  const constellationIdx = Math.min(4, Math.floor(ecoScore/20));
+  return (
+    <svg viewBox="0 0 400 220" className="sky-svg">
+      <defs>
+        <radialGradient id="nebula1" cx="30%" cy="40%" r="50%"><stop offset="0%" stopColor="#1a3a6e" stopOpacity="0.4"/><stop offset="100%" stopColor="transparent"/></radialGradient>
+        <radialGradient id="nebula2" cx="70%" cy="60%" r="40%"><stop offset="0%" stopColor="#2a1a5e" stopOpacity="0.3"/><stop offset="100%" stopColor="transparent"/></radialGradient>
+        <radialGradient id="nebula3" cx="50%" cy="20%" r="30%"><stop offset="0%" stopColor="#0a2a1e" stopOpacity="0.35"/><stop offset="100%" stopColor="transparent"/></radialGradient>
+        <filter id="starGlow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="coreGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="400" height="220" fill="#020810"/>
+      <rect width="400" height="220" fill="url(#nebula1)"/>
+      <rect width="400" height="220" fill="url(#nebula2)"/>
+      <rect width="400" height="220" fill="url(#nebula3)"/>
+      {/* Background stars */}
+      {bgStars.map((s,i)=><circle key={i} cx={s.x} cy={s.y} r={s.r} fill="white" opacity={s.op} style={{animation:`blink-star ${3+s.delay}s ease-in-out infinite`,animationDelay:`${s.delay}s`}}/>)}
+      {/* Log stars */}
+      {logStars.map((s,i)=><circle key={`l${i}`} cx={s.x} cy={s.y} r={2.5} fill={statColorMap[s.stat]||'white'} opacity="0.55" filter="url(#starGlow)" style={{animation:`blink-star ${2+i*0.3}s ease-in-out infinite`,animationDelay:`${i*0.2}s`}}/>)}
+      {/* Constellation lines */}
+      {lines.map((l,i)=>(
+        <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="rgba(200,220,255,0.25)" strokeWidth="1"
+          style={{strokeDasharray:300,strokeDashoffset:300,animation:`constellation-trace 2.5s ${i*0.4}s ease forwards`}}/>
+      ))}
+      {/* Core star */}
+      <circle cx={centerX} cy={centerY} r="8" fill="#ffe87a" opacity="0.9" filter="url(#coreGlow)"/>
+      <circle cx={centerX} cy={centerY} r="4" fill="white"/>
+      {/* Constellation arm stars */}
+      {constellationStars.map((s,i)=>(
+        <g key={i}>
+          <circle cx={s.x} cy={s.y} r={s.lit?6:3} fill={s.lit?statColorMap[s.stat]:'#1a2a3a'} opacity={s.lit?0.85:0.4} filter={s.lit?"url(#starGlow)":undefined}
+            style={s.lit?{animation:`blink-star ${2.5+i*0.5}s ease-in-out infinite`,animationDelay:`${i*0.3}s`}:{}}/>
+          {s.lit && <circle cx={s.x} cy={s.y} r="2.5" fill="white" opacity="0.9"/>}
+          <text x={s.x+8} y={s.y+4} fill={statColorMap[s.stat]} fontSize="8" opacity="0.7">{STAT_CONFIGS[s.stat].icon}</text>
+        </g>
+      ))}
+      {/* Shooting star (ecoScore based) */}
+      {ecoScore>50 && <line x1="50" y1="30" x2="90" y2="70" stroke="white" strokeWidth="1" opacity="0.5" style={{animation:'shooting-star 4s 2s ease-in forwards'}} strokeLinecap="round"/>}
+      {/* Constellation label */}
+      <text x={centerX} y={210} textAnchor="middle" fill="rgba(160,200,255,0.35)" fontSize="9" letterSpacing="3" fontFamily="serif">{CONSTELLATION_NAMES[constellationIdx].toUpperCase()}</text>
+    </svg>
+  );
+}
+function CelestialScreen({ profile }) {
+  const log = loadLog();
+  const ecoScore = getEcoScore(profile.stats);
+  const milestones = CELESTIAL_MILESTONES.map(m=>({ ...m, achieved:m.check(log,ecoScore,profile.streak) }));
+  const achieved = milestones.filter(m=>m.achieved).length;
+  const constellationIdx = Math.min(4, Math.floor(ecoScore/20));
+  const loreTexts = [
+    'Your constellation stirs from slumber — a new force awakening in the sky.',
+    'The first arcs of starlight connect. Your path begins to trace itself in the heavens.',
+    'A full shape emerges. Other wanderers may glimpse your glow on clear nights.',
+    'Rare colors ripple from your constellation — ancient sky-watchers take notice.',
+    'A living legend written in light. The cosmos itself bends slightly toward your orbit.',
+  ];
+  const stats = profile.stats;
+  const totalStarPower = Object.values(stats).reduce((s,v)=>s+v,0);
+  return (
+    <div className="tab-content">
+      <div className="celestial-wrap">
+        <div><div className="section-title" style={{color:'#9ab8d8',borderBottom:'none'}}>Celestial Map <span style={{fontSize:8,color:'#3a5a7a',letterSpacing:3}}>◆ UNIQUE TO YOU</span></div>
+          <div style={{fontSize:12,color:'#3a5a7a',marginBottom:14,lineHeight:1.6}}>Every action you take lights a star. Your eco-balance shapes your personal constellation — no two ever look the same.</div>
+        </div>
+        <div className="sky-canvas">
+          <CelestialSVG profile={profile}/>
+        </div>
+        <div className="constellation-name">{CONSTELLATION_NAMES[constellationIdx]}</div>
+        <div className="constellation-lore">{loreTexts[constellationIdx]}</div>
+        <div className="celestial-grid">
+          {[
+            {lbl:'Star Power',val:totalStarPower,col:'#ffe87a'},
+            {lbl:'Milestones',val:`${achieved}/${milestones.length}`,col:'#9ab8d8'},
+            {lbl:'Constellation',val:`Tier ${constellationIdx+1}`,col:'#c0a0ff'},
+            {lbl:'Total Logs',val:log.length||0,col:'#4ab8ca'},
+          ].map((s,i)=>(
+            <div className="celestial-stat-card" key={i}>
+              <div className="celestial-stat-val" style={{color:s.col}}>{s.val}</div>
+              <div className="celestial-stat-lbl">{s.lbl}</div>
+            </div>
+          ))}
+        </div>
+        <div className="section-title" style={{color:'#9ab8d8'}}>Sky Milestones</div>
+        <div className="celestial-milestones">
+          {milestones.map((m,i)=>(
+            <div key={i} className="milestone-row" style={{borderColor:m.achieved?'#2a3a5e':'#1a2030',opacity:m.achieved?1:0.55}}>
+              <div className="milestone-icon" style={{filter:m.achieved?'none':'grayscale(1)'}}>{m.icon}</div>
+              <div className="milestone-info">
+                <div className="milestone-title">{m.title}</div>
+                <div className="milestone-desc">{m.desc}</div>
+              </div>
+              <div className="milestone-status" style={{color:m.achieved?'#9ab8d8':'#3a5a7a'}}>{m.achieved?'✦ Done':'○'}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{textAlign:'center',marginTop:16,fontSize:11,color:'#2a3a5a',lineHeight:1.8}}>
+          🔭 Your constellation is recalculated live as you log.<br/>Higher eco scores unlock rarer celestial tiers.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── REWARDS SCREEN ─────────────────────────────────────────────────────────
+const REWARD_TIERS = [
+  {
+    id: 'legend',
+    name: 'Eco Legend',
+    icon: '🏆',
+    range: 'Top 3 Players',
+    minRank: 1, maxRank: 3,
+    color: '#d4a843',
+    borderColor: 'rgba(212,168,67,0.5)',
+    bgGrad: 'linear-gradient(135deg,rgba(212,168,67,0.12),rgba(212,168,67,0.04))',
+    rewards: [
+      { icon:'🎖️', label:'Eco Legend Badge — permanently displayed on your profile', value:'Exclusive' },
+      { icon:'⭐', label:'Season XP Multiplier — all future XP gains boosted', value:'×2.5 XP' },
+      { icon:'🌿', label:'Sanctuary Theme: Primordial Forest — rare animated background', value:'Unlock' },
+      { icon:'💎', label:'Carbon Crystal — top-tier in-game currency for next season', value:'+500 CC' },
+      { icon:'📜', label:'Hall of Fame inscription — your name in the Codex of Legends', value:'Eternal' },
+    ]
+  },
+  {
+    id: 'guardian',
+    name: 'Earth Guardian',
+    icon: '🌍',
+    range: 'Rank 4–10',
+    minRank: 4, maxRank: 10,
+    color: '#4eca6e',
+    borderColor: 'rgba(78,202,110,0.4)',
+    bgGrad: 'linear-gradient(135deg,rgba(78,202,110,0.1),rgba(78,202,110,0.03))',
+    rewards: [
+      { icon:'🛡️', label:'Guardian Shield — displayed beside your name in Rankings', value:'Badge' },
+      { icon:'⭐', label:'Season XP Multiplier boost for next season', value:'×1.8 XP' },
+      { icon:'🌲', label:'Ancient Grove Sanctuary Theme', value:'Unlock' },
+      { icon:'💎', label:'Carbon Crystals bonus', value:'+200 CC' },
+    ]
+  },
+  {
+    id: 'steward',
+    name: 'Nature Steward',
+    icon: '🌱',
+    range: 'Rank 11–25',
+    minRank: 11, maxRank: 25,
+    color: '#4ab8ca',
+    borderColor: 'rgba(74,184,202,0.35)',
+    bgGrad: 'linear-gradient(135deg,rgba(74,184,202,0.08),rgba(74,184,202,0.02))',
+    rewards: [
+      { icon:'🌿', label:'Steward Leaf — profile flair for next season', value:'Badge' },
+      { icon:'⭐', label:'XP bonus for the following month', value:'×1.4 XP' },
+      { icon:'💎', label:'Carbon Crystal starter pack', value:'+80 CC' },
+    ]
+  },
+  {
+    id: 'seeker',
+    name: 'Eco Seeker',
+    icon: '🔍',
+    range: 'Rank 26–50',
+    minRank: 26, maxRank: 50,
+    color: '#9b72ca',
+    borderColor: 'rgba(155,114,202,0.3)',
+    bgGrad: 'linear-gradient(135deg,rgba(155,114,202,0.07),rgba(155,114,202,0.02))',
+    rewards: [
+      { icon:'✨', label:'Seeker Spark — animated profile icon', value:'Cosmetic' },
+      { icon:'💎', label:'Carbon Crystal token', value:'+25 CC' },
+    ]
+  },
+];
+
+const SEASON_BADGES = [
+  { emoji:'🌱', name:'First Log', earned: true },
+  { emoji:'🔥', name:'7-Day Streak', earned: true },
+  { emoji:'🌍', name:'Top 50', earned: false },
+  { emoji:'🛡️', name:'High Trust', earned: false },
+  { emoji:'⚗️', name:'First Brew', earned: true },
+  { emoji:'🔭', name:'Sky Gazer', earned: false },
+  { emoji:'📜', name:'Codex Full', earned: false },
+  { emoji:'🏆', name:'Top 3', earned: false },
+];
+
+function PodiumDisplay({ players }) {
+  const podiumOrder = [players[1], players[0], players[2]].filter(Boolean);
+  const heights = [72, 96, 56];
+  const sizes   = [48, 60, 44];
+  const colors  = ['#c0c0c0','#d4a843','#cd7f32'];
+  const borders = ['#c0c0c0','#d4a843','#cd7f32'];
+  const posLabel = ['2','1','3'];
+  return (
+    <div className="podium-wrap">
+      {podiumOrder.map((p, i) => (
+        <div className="podium-col" key={p?.id || i} style={{flex:i===1?'0 0 100px':'0 0 80px'}}>
+          <div className="podium-avatar" style={{width:sizes[i],height:sizes[i],borderColor:borders[i],background:'var(--bg-card2)',position:'relative'}}>
+            {i===1 && <div className="podium-crown">👑</div>}
+            <span style={{fontSize:i===1?28:20}}>{CLASS_DATA[p?.class]?.icon||'🌱'}</span>
+          </div>
+          <div className="podium-name" style={{color:colors[i],fontSize:i===1?11:9}}>{p?.name||'—'}</div>
+          <div className="podium-score" style={{color:colors[i],fontSize:i===1?15:12}}>{p?.score||0}</div>
+          <div className="podium-block" style={{width:'100%',height:heights[i],background:i===0?'rgba(192,192,192,0.12)':i===1?'rgba(212,168,67,0.14)':'rgba(205,127,50,0.1)',border:`1px solid ${borders[i]}33`}}>
+            {posLabel[i]}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RewardsScreen({ profile }) {
+  const ecoScore = getEcoScore(profile.stats);
+  const all = [...MOCK_LB, {
+    id:'local_user_1', name:profile.name, score:ecoScore,
+    trustTier:profile.trustTier, class:getHighestStat(profile.stats),
+    karma:profile.karma, isUser:true
+  }].sort((a,b)=>b.score-a.score);
+
+  const myRank = all.findIndex(u=>u.isUser) + 1;
+  const myTier = REWARD_TIERS.find(t=>myRank>=t.minRank && myRank<=t.maxRank) || null;
+
+  // Progress to next tier
+  const nextTier = REWARD_TIERS.slice().reverse().find(t=>t.maxRank < myRank);
+  const nextCutoff = nextTier ? nextTier.maxRank : 3;
+  const prevCutoff = myTier ? myTier.minRank : myRank+1;
+  const progressPct = myRank <= 3 ? 100
+    : Math.round(Math.max(0,Math.min(100, ((all.length - myRank) / (all.length - nextCutoff)) * 100)));
+  const scoreGap = myRank > 1 ? (all[myRank-2].score - ecoScore) : 0;
+
+  const top3 = all.slice(0,3);
+
+  return (
+    <div className="tab-content">
+      <div className="rewards-wrap">
+
+        {/* Season Banner */}
+        <div className="season-banner">
+          <div className="season-icon">🏅</div>
+          <div>
+            <div className="season-title">Season I — The Verdant Age</div>
+            <div className="season-sub">Compete for top positions before the season ends. Rewards are distributed to rank holders at season close.</div>
+            <div className="season-countdown">14 days left</div>
+          </div>
+        </div>
+
+        {/* Live Podium */}
+        <div>
+          <div className="section-title">Live Podium</div>
+          <div style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:16,padding:'16px 8px 0',overflow:'hidden'}}>
+            <PodiumDisplay players={top3}/>
+            <div style={{padding:'10px 16px 14px',borderTop:'1px solid var(--border)',marginTop:4}}>
+              {top3.map((p,i)=>{
+                const medals=['🥇','🥈','🥉'];
+                return (
+                  <div key={p.id} style={{display:'flex',alignItems:'center',gap:10,padding:'5px 0'}}>
+                    <span style={{fontSize:16}}>{medals[i]}</span>
+                    <span style={{flex:1,fontSize:12,color:'var(--text-primary)',fontWeight:700}}>{p.name}{p.isUser&&<span style={{fontSize:9,color:'var(--accent-green)',marginLeft:5}}>YOU</span>}</span>
+                    <span style={{fontFamily:'Cinzel,serif',fontSize:13,color:i===0?'#d4a843':i===1?'#c0c0c0':'#cd7f32'}}>{p.score}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* My Rank & Progress */}
+        <div>
+          <div className="section-title">Your Standing</div>
+          <div className="my-progress-card">
+            <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between'}}>
+              <div>
+                <div className="my-rank-big">#{myRank}</div>
+                <div className="my-rank-label">Current Rank</div>
+              </div>
+              <div style={{textAlign:'right'}}>
+                <div style={{fontFamily:'Cinzel,serif',fontSize:16,color:myTier?myTier.color:'var(--text-muted)'}}>
+                  {myTier ? myTier.icon+' '+myTier.name : '🌫️ Unranked Tier'}
+                </div>
+                <div style={{fontSize:10,color:'var(--text-muted)',marginTop:3}}>Eco Score: {ecoScore}</div>
+              </div>
+            </div>
+            {myRank > 1 && (
+              <div className="progress-to-next">
+                <div className="progress-label">
+                  <span>Progress to Rank #{myRank-1}</span>
+                  <span style={{color:'var(--accent-gold)'}}>+{scoreGap} pts needed</span>
+                </div>
+                <div className="progress-bar-bg">
+                  <div className="progress-bar-fill" style={{width:`${Math.max(8,100-Math.min(100,scoreGap*1.2))}%`}}/>
+                </div>
+              </div>
+            )}
+            {myRank===1 && (
+              <div style={{marginTop:12,padding:'8px 12px',background:'rgba(212,168,67,0.1)',border:'1px solid rgba(212,168,67,0.3)',borderRadius:10,fontSize:12,color:'#d4a843',textAlign:'center',fontWeight:700}}>
+                👑 You hold the top position! Defend your rank to claim Legend rewards.
+              </div>
+            )}
+            <div style={{marginTop:14}}>
+              {[
+                { label:'Log an action today to maintain streak', done: profile.streak > 0 },
+                { label:'Reach 3+ witnessed actions for High Trust', done: profile.trustTier==='high' },
+                { label:`Hit Eco Score ${Math.min(100,ecoScore+15)} to climb the rankings`, done: false },
+                { label:'Brew a potion to unlock Alchemy bonus XP', done: profile.xp > 80 },
+              ].map((m,i) => (
+                <div className="milestone-row" key={i}>
+                  <div className="milestone-dot" style={{background:m.done?'var(--accent-green)':'var(--border)'}}/>
+                  <div className="milestone-text" style={{color:m.done?'var(--text-primary)':'var(--text-muted)',textDecoration:m.done?'line-through':'none'}}>{m.label}</div>
+                  <div className="milestone-status">{m.done?'✅':'⬜'}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Reward Tiers */}
+        <div>
+          <div className="section-title">Reward Tiers</div>
+          {REWARD_TIERS.map(tier => {
+            const isActive = myTier?.id === tier.id;
+            const isAchievable = myRank <= tier.maxRank + 5;
+            return (
+              <div className="tier-card" key={tier.id} style={{
+                marginBottom:10,
+                background: isActive ? tier.bgGrad : 'var(--bg-card)',
+                borderColor: isActive ? tier.borderColor : 'var(--border)',
+                boxShadow: isActive ? `0 0 20px ${tier.color}18` : 'none',
+              }}>
+                <div className="tier-card-header">
+                  <div className="tier-icon" style={{filter: isActive?`drop-shadow(0 0 8px ${tier.color}88)`:'none'}}>{tier.icon}</div>
+                  <div className="tier-info">
+                    <div className="tier-name" style={{color: isActive?tier.color:'var(--text-primary)'}}>{tier.name}</div>
+                    <div className="tier-range">{tier.range}</div>
+                  </div>
+                  <div className="tier-badge" style={{
+                    color: isActive ? tier.color : 'var(--text-muted)',
+                    borderColor: isActive ? tier.borderColor : 'var(--border)',
+                    background: isActive ? `${tier.color}14` : 'transparent',
+                  }}>
+                    {isActive ? '🎯 YOUR TIER' : myRank < tier.minRank ? '✅ ACHIEVED' : '🔒 LOCKED'}
+                  </div>
+                </div>
+                <div className="tier-body">
+                  {(isActive || myRank < tier.minRank) ? (
+                    tier.rewards.map((r,i)=>(
+                      <div className="tier-reward-row" key={i}>
+                        <div className="tier-reward-icon">{r.icon}</div>
+                        <div className="tier-reward-label">{r.label}</div>
+                        <div className="tier-reward-value">{r.value}</div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="locked-overlay">
+                      <span style={{fontSize:16}}>🔒</span>
+                      Reach {tier.range} to unlock these rewards — {tier.rewards.length} prizes await
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Season Badges */}
+        <div>
+          <div className="section-title">Season Badges</div>
+          <div className="badges-grid">
+            {SEASON_BADGES.map((b,i)=>(
+              <div key={i} className={`badge-cell ${b.earned?'earned':'locked'}`} style={{animationDelay:`${i*0.06}s`}}>
+                <div className="badge-emoji">{b.emoji}</div>
+                <div className="badge-name">{b.name}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{fontSize:10,color:'var(--text-muted)',textAlign:'center',marginTop:12,lineHeight:1.8}}>
+            🏅 {SEASON_BADGES.filter(b=>b.earned).length}/{SEASON_BADGES.length} badges earned this season
+          </div>
+        </div>
+
+        <div style={{height:8}}/>
+      </div>
+    </div>
+  );
+}
+
+// ── MAIN APP ───────────────────────────────────────────────────────────────
+function App() {
+  const [profile, setProfile] = useState(loadProfile);
+  const [tab, setTab] = useState('home');
+  const [ecoKey, setEcoKey] = useState(0);
+  const [showTale, setShowTale] = useState(false);
+  const [showScan, setShowScan] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const showToastMsg = useCallback((msg, icon) => {
+    setToast({msg,icon}); setTimeout(()=>setToast(null), 3500);
+  }, []);
+
+  // Streak decay
+  useEffect(()=>{
+    const p = loadProfile();
+    if (p.lastLogDate) {
+      const diffDays = Math.floor((Date.now()-new Date(p.lastLogDate))/86400000);
+      if (diffDays > 1) {
+        p.streak = 0;
+        p.stats = { agility:Math.max(0,p.stats.agility-2), vitality:Math.max(0,p.stats.vitality-2), purity:Math.max(0,p.stats.purity-2), wealth:Math.max(0,p.stats.wealth-2) };
+        setProfile({...p}); saveProfile(p);
+        showToastMsg('Stat decay applied — log today to prevent further withering.','🌫️');
+      }
+    }
+  }, []);
+
+  // handleLog: NEVER set component state inside the setProfile updater to avoid stale closure bugs.
+  const handleLog = useCallback((type, positive, xpGain, photoHash, callback) => {
+    const now = new Date().toISOString().split('T')[0];
+    const actionId = uuid();
+    let resultProfile;
+
+    setProfile(prev => {
+      const s = {...prev.stats};
+      let debt = prev.carbonDebt;
+      if (positive) { s[type] = Math.min(100, s[type]+(type==='agility'?8:type==='wealth'?6:10)); debt = Math.max(0,debt-5); }
+      else           { s[type] = Math.max(0, s[type]-12); debt = Math.min(100,debt+10); }
+
+      let streak = prev.streak;
+      if (prev.lastLogDate !== now) {
+        const diff = prev.lastLogDate ? Math.floor((new Date(now)-new Date(prev.lastLogDate))/86400000) : 999;
+        streak = diff===1 ? streak+1 : 1;
+      }
+
+      const newXP = positive ? prev.xp + xpGain : prev.xp;
+      const log = loadLog();
+      const witnessed = log.filter(a=>a.witnessed).length;
+      const trustTier = (witnessed/(log.length+1))>0.5?'high':witnessed>0?'peer':'self';
+      const np = {...prev, stats:s, xp:newXP, lastLogDate:now, streak, carbonDebt:debt, trustTier, level:getLvl(newXP)};
+      saveProfile(np);
+      saveLog([{id:actionId, timestamp:new Date().toISOString(), type, value:s[type], witnessed:false, photoHash},...log.slice(0,49)]);
+      resultProfile = np;
+      return np;
+    });
+
+    setEcoKey(k=>k+1);
+    setTimeout(()=>callback({ xpGained:xpGain, actionId }), 0);
+  }, []);
+
+  // Called when THIS user witnesses someone else's QR scan
+  const handleWitness = useCallback((karmaGain, scanned) => {
+    setProfile(prev=>{ const np={...prev, karma:prev.karma+karmaGain}; saveProfile(np); return np; });
+    showToastMsg(`+${karmaGain} Karma for witnessing @${scanned?.username}! 👀`,'✨');
+  }, [showToastMsg]);
+
+  return (
+    <div className="app-shell">
+      <Header profile={profile} onScan={()=>setShowScan(true)}/>
+      {tab==='home'        && <HomeScreen profile={profile} animKey={ecoKey} onTale={()=>setShowTale(true)}/>}
+      {tab==='log'         && <LogScreen  profile={profile} onLog={handleLog}/>}
+      {tab==='leaderboard' && <LeaderboardScreen profile={profile}/>}
+      {tab==='rewards'     && <RewardsScreen profile={profile}/>}
+      {tab==='codex'       && <CodexScreen profile={profile}/>}
+      {tab==='alchemy'     && <AlchemyScreen profile={profile} onBrew={(r)=>showToastMsg(`✨ ${r.name} brewed! ${r.effect}`,'🔮')}/>}
+      {tab==='celestial'   && <CelestialScreen profile={profile}/>}
+      <div className="bottom-nav" style={{overflowX:'auto'}}>
+        {[{id:'home',icon:'🏠',label:'Sanctuary'},{id:'log',icon:'📝',label:'Log'},{id:'leaderboard',icon:'🏆',label:'Rankings'},{id:'rewards',icon:'🎁',label:'Rewards'},{id:'codex',icon:'📜',label:'Codex'},{id:'alchemy',icon:'⚗️',label:'Alchemy'},{id:'celestial',icon:'🔭',label:'Sky'}].map(t=>(
+          <button key={t.id} className={`nav-btn${tab===t.id?' active':''}`} onClick={()=>setTab(t.id)} style={{minWidth:60}}>
+            <span>{t.icon}</span><span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+      {toast    && <Toast msg={toast.msg} icon={toast.icon}/>}
+      {showTale && <TaleModal profile={profile} onClose={()=>setShowTale(false)}/>}
+      {showScan && <ScanModal onClose={()=>setShowScan(false)} onWitness={handleWitness}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
